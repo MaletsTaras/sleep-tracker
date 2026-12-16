@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { dayOf, diffDays, weekdayMon0 } from '../domain/dates';
-import { formatDelta, formatDuration, formatRecords, relativeDayLabel, WEEKDAYS_SHORT } from '../domain/format';
+import { formatDelta, formatDuration, formatRecords, formatTimeOfDay, relativeDayLabel, WEEKDAYS_SHORT } from '../domain/format';
+import { recordTimes } from '../domain/sleepTimes';
 import { SOURCE_LABELS, isDemoRecord, type DateISO, type SleepRecord, type SourceId } from '../domain/types';
 import { useApp } from '../state/AppContext';
 import { groupByMonth, hasSource, qualityOf, type Quality } from '../state/selectors';
@@ -116,13 +117,17 @@ function HistoryRow({ record, goal, today, onPress }: HistoryRowProps) {
   const fill = Math.min(1, record.minutes / goal);
   const demo = isDemoRecord(record);
   const weekday = WEEKDAYS_SHORT[weekdayMon0(record.date)];
+  const times = recordTimes(record);
+  const timesLine = times
+    ? `${formatTimeOfDay(times.bed)} → ${formatTimeOfDay(times.wake)} · засинання ${times.latency} хв${times.latencySource === 'auto' ? ' (авто)' : ''}`
+    : null;
 
   return (
     <Tap
       onPress={onPress}
       pressedOpacity={0.6}
       pressedScale={1}
-      accessibilityLabel={`${relativeDayLabel(record.date, today, diffDays)}: ${formatDuration(record.minutes)}${demo ? ', демо' : ''}`}
+      accessibilityLabel={`${relativeDayLabel(record.date, today, diffDays)}: ${formatDuration(record.minutes)}${timesLine ? `, ${timesLine}` : ''}${demo ? ', демо' : ''}`}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14 }}>
         <View style={{ width: 44, alignItems: 'center', marginRight: 10 }}>
@@ -144,6 +149,11 @@ function HistoryRow({ record, goal, today, onPress }: HistoryRowProps) {
               </View>
             ) : null}
           </View>
+          {timesLine ? (
+            <Text variant="caption" color="secondaryLabel" numberOfLines={1} tabular style={{ marginTop: 2 }}>
+              {timesLine}
+            </Text>
+          ) : null}
           <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.fill, marginTop: 8, overflow: 'hidden' }}>
             <View style={{ width: `${Math.max(4, fill * 100)}%`, height: 6, borderRadius: 3, backgroundColor: tone }} />
           </View>

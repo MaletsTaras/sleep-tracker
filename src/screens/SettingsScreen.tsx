@@ -24,6 +24,7 @@ import { Stepper } from '../ui/Stepper';
 import { Text } from '../ui/Text';
 import { Toggle } from '../ui/Toggle';
 import { useToast } from '../ui/Toast';
+import { LatencySettingsPanel } from './LatencyPanel';
 
 const THEME_OPTIONS: readonly SegmentOption<ThemePreference>[] = [
   { value: 'system', label: 'Авто' },
@@ -165,6 +166,8 @@ export function SettingsScreen() {
           }
         />
       </ListGroup>
+
+      <LatencySettingsPanel />
 
       <ListGroup header="Вигляд">
         <ListRow

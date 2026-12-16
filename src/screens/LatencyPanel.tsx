@@ -24,12 +24,12 @@ const CHIPS = [5, 10, 15, 20, 30, 45, 60] as const;
 /** Висота нижньої поверхні панелі: однакова для обох режимів, щоб перемикання не зсувало форму. */
 export const LATENCY_BODY_HEIGHT = 126;
 
-/** Скільки ніч мають у словах: «3 ночі», «12 ночей». */
-const nightsWord = (n: number) => `${n} ${plural(n, 'ніч', 'ночі', 'ночей')}`;
+/** «на 1 ночі», «на 12 ночах»: місцевий відмінок після прийменника «на». */
+const onNights = (n: number) => `на ${n} ${plural(n, 'ночі', 'ночах', 'ночах')}`;
 
 function subtitleFor(auto: boolean, estimate: LatencyEstimate): string {
   if (auto) return 'Визначає програма';
-  return estimate.phase === 'ready' ? 'Програма вже навчилась' : 'Вводите самі';
+  return estimate.phase === 'ready' ? 'Авто вже готове' : 'Вводите самі';
 }
 
 interface HeaderProps {
@@ -67,8 +67,8 @@ function LearningProgress({ estimate, light }: { estimate: LatencyEstimate; ligh
   if (estimate.phase === 'empty') text = `Потрібно ${LATENCY_READY_AT} ночей із вашим засинанням`;
   else if (estimate.phase === 'learning') text = `Вчиться: ${estimate.observations} з ${LATENCY_READY_AT} ночей`;
   else {
-    const error = estimate.typicalError === null ? '' : ` · похибка ±${Math.max(1, Math.round(estimate.typicalError))} хв`;
-    text = `Навчилась на ${nightsWord(estimate.observations)}${error}`;
+    const error = estimate.typicalError === null ? '' : ` · ±${Math.max(1, Math.round(estimate.typicalError))} хв`;
+    text = `Навчена ${onNights(estimate.observations)}${error}`;
   }
 
   return (
@@ -156,7 +156,7 @@ export function LatencyEntryPanel({ auto, onAutoChange, estimate, value, onChang
                 incrementLabel="Більше засинання на 5 хвилин"
               />
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 14 }}>
               {CHIPS.map((chip) => (
                 <View key={chip} style={{ marginRight: 8 }}>
                   <Chip label={String(chip)} selected={value === chip} onPress={() => onChange(chip)} accessibilityLabel={`${chip} хвилин`} />
