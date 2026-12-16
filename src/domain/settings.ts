@@ -8,6 +8,7 @@ import {
   GOAL_MAX_MINUTES,
   GOAL_MIN_MINUTES,
   GOAL_STEP_MINUTES,
+  type EntryMode,
   type Settings,
   type ThemePreference,
   type WeekStart,
@@ -29,6 +30,10 @@ function parseWeekStart(value: string | undefined): WeekStart {
   return DEFAULT_SETTINGS.weekStartsOn;
 }
 
+function parseEntryMode(value: string | undefined): EntryMode {
+  return value === 'times' || value === 'duration' ? value : DEFAULT_SETTINGS.entryMode;
+}
+
 function parseBool(value: string | undefined, fallback: boolean): boolean {
   if (value === 'true') return true;
   if (value === 'false') return false;
@@ -43,6 +48,8 @@ export function parseSettings(raw: Record<string, string | undefined>): Settings
     weekStartsOn: parseWeekStart(raw.weekStartsOn),
     showTips: parseBool(raw.showTips, DEFAULT_SETTINGS.showTips),
     remoteTips: parseBool(raw.remoteTips, DEFAULT_SETTINGS.remoteTips),
+    entryMode: parseEntryMode(raw.entryMode),
+    autoLatency: parseBool(raw.autoLatency, DEFAULT_SETTINGS.autoLatency),
   };
 }
 
@@ -54,5 +61,7 @@ export function serializeSettings(patch: Partial<Settings>): Record<string, stri
   if (patch.weekStartsOn !== undefined) out.weekStartsOn = String(parseWeekStart(String(patch.weekStartsOn)));
   if (patch.showTips !== undefined) out.showTips = String(Boolean(patch.showTips));
   if (patch.remoteTips !== undefined) out.remoteTips = String(Boolean(patch.remoteTips));
+  if (patch.entryMode !== undefined) out.entryMode = parseEntryMode(patch.entryMode);
+  if (patch.autoLatency !== undefined) out.autoLatency = String(Boolean(patch.autoLatency));
   return out;
 }

@@ -83,6 +83,12 @@ export function formatClock(minutes: number): string {
   return `${h}:${String(m).padStart(2, '0')}`;
 }
 
+/** Час доби з нулем попереду: «07:05», «23:30». Приймає хвилини від півночі. */
+export function formatTimeOfDay(minutes: number): string {
+  const total = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 /** «+18 хв», «−1 год 5 хв», «0 хв». Мінус — справжній (U+2212). */
 export function formatDelta(minutes: number): string {
   const rounded = Math.round(minutes);

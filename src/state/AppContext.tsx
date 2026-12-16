@@ -4,7 +4,9 @@ import { AppState } from 'react-native';
 import { features } from '../config/features';
 import type { RecordKey, SleepRepository } from '../data/repository';
 import { countDemo, DEMO_DAYS, generateDemoSet, type DemoCounts } from '../domain/demo';
+import { latencyObservations, type LatencyObservation } from '../domain/latency';
 import { parseSettings, serializeSettings } from '../domain/settings';
+import { recordTimes, sameTimes, withTimes, type SleepTimes } from '../domain/sleepTimes';
 import { computeStreaks, type StreakInfo } from '../domain/streaks';
 import {
   DEFAULT_SETTINGS,
@@ -23,6 +25,12 @@ import { useToday } from './useToday';
 
 export type LoadStatus = 'loading' | 'ready' | 'error';
 
+/**
+ * Дані для збереження ночі. `times` — часи ліг/прокинувся/засинання: об'єкт записує їх,
+ * `null` прибирає (ніч введено лише тривалістю), а без поля вони лишаються як були.
+ */
+export type SaveSleepInput = SleepInput & { times?: SleepTimes | null };
+
 export interface AppContextValue {
   status: LoadStatus;
   error: string | null;
@@ -37,7 +45,9 @@ export interface AppContextValue {
   hasDemo: boolean;
   /** Сховище «ключ — значення» для кешу порад з інтернету. */
   tipsStore: KeyValueStore;
-  saveSleep(input: SleepInput): Promise<void>;
+  saveSleep(input: SaveSleepInput): Promise<void>;
+  /** Ручні виміри засинання: на них навчається оцінка «Авто». Демонстраційні записи сюди не потрапляють. */
+  latencyData: readonly LatencyObservation[];
   deleteSleep(key: RecordKey): Promise<void>;
   updateSettings(patch: Partial<Settings>): Promise<void>;
   /** Додає демонстраційні записи лише там, де справжніх немає. Повертає кількість доданих. */
@@ -114,17 +124,20 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
   }, [repo]);
 
   const saveSleep = useCallback(
-    async (input: SleepInput) => {
+    async (input: SaveSleepInput) => {
+      const { times, ...sleep } = input;
       // Змінюючи демонстраційну ніч, користувач робить її своєю, але ми пам'ятаємо походження:
       // так «Прибрати демо» може запитати, що робити зі зміненими записами (а не лишити їх мовчки).
-      const source = input.source ?? 'manual';
-      const previous = recordsRef.current.find((record) => record.date === input.date && record.source === source);
-      let meta = input.meta;
+      const source = sleep.source ?? 'manual';
+      const previous = recordsRef.current.find((record) => record.date === sleep.date && record.source === source);
+      let meta = sleep.meta;
       if (meta === undefined && previous) {
-        if (isDemoRecord(previous)) meta = previous.minutes === input.minutes ? previous.meta : { [DEMO_EDITED_META_KEY]: true };
+        const changed = previous.minutes !== sleep.minutes || (times !== undefined && !sameTimes(recordTimes(previous), times));
+        if (isDemoRecord(previous)) meta = changed ? { [DEMO_EDITED_META_KEY]: true } : previous.meta;
         else if (isEditedDemoRecord(previous)) meta = previous.meta;
       }
-      await repo().upsertRecord(meta === undefined ? input : { ...input, meta });
+      if (times !== undefined) meta = withTimes(meta === undefined ? (previous?.meta ?? null) : meta, times);
+      await repo().upsertRecord(meta === undefined ? sleep : { ...sleep, meta });
       await reload();
     },
     [repo, reload],
@@ -235,6 +248,7 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
     () => computeStreaks(records.filter((record) => record.source === 'manual').map((record) => record.date), today),
     [records, today],
   );
+  const latencyData = useMemo(() => latencyObservations(records), [records]);
   const demo = useMemo(() => countDemo(records), [records]);
   const hasDemo = demo.pure + demo.edited > 0;
 
@@ -250,6 +264,7 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
       hasDemo,
       tipsStore,
       saveSleep,
+      latencyData,
       deleteSleep,
       updateSettings,
       loadDemoData,
@@ -270,6 +285,7 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
       hasDemo,
       tipsStore,
       saveSleep,
+      latencyData,
       deleteSleep,
       updateSettings,
       loadDemoData,
