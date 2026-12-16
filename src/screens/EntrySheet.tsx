@@ -1,24 +1,53 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Alert, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { addDays, diffDays } from '../domain/dates';
-import { formatClock, formatDelta, formatDuration, relativeDayLong } from '../domain/format';
-import type { DateISO } from '../domain/types';
+import { formatClock, formatDelta, formatDuration, formatTimeOfDay, relativeDayLong } from '../domain/format';
+import { estimateLatency } from '../domain/latency';
+import {
+  LATENCY_STEP,
+  inBedMinutes,
+  recordTimes,
+  sleepMinutes,
+  suggestTimes,
+  timesProblem,
+  type SleepTimes,
+  type TimesProblem,
+} from '../domain/sleepTimes';
+import type { DateISO, EntryMode } from '../domain/types';
 import { useApp } from '../state/AppContext';
 import { recordFor, suggestMinutes } from '../state/selectors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
 import { Chip } from '../ui/Chip';
+import { CrossFade } from '../ui/CrossFade';
 import { Duration } from '../ui/Duration';
 import { DurationPicker } from '../ui/DurationPicker';
 import { successHaptic, warningHaptic } from '../ui/haptics';
 import { Icon } from '../ui/Icon';
+import { SegmentedControl, type SegmentOption } from '../ui/SegmentedControl';
 import { Sheet } from '../ui/Sheet';
 import { Tap } from '../ui/Tap';
 import { Text } from '../ui/Text';
+import { TimePicker } from '../ui/TimePicker';
+import { TimeTile } from '../ui/TimeTile';
 import { useToast } from '../ui/Toast';
+import { LatencyEntryPanel } from './LatencyPanel';
 
 const QUICK_VALUES = [360, 390, 420, 450, 480, 510, 540] as const;
+
+const MODE_OPTIONS: readonly SegmentOption<EntryMode>[] = [
+  { value: 'times', label: 'За часом' },
+  { value: 'duration', label: 'За тривалістю' },
+];
+
+const PROBLEM_TEXT: Record<TimesProblem, string> = {
+  same: 'Час «ліг» і «прокинувся» збігається',
+  latency: 'Засинання довше, ніж час у ліжку',
+};
+
+/** Найближче до `minutes` значення, кратне кроку засинання. */
+const snapLatency = (minutes: number) => Math.round(minutes / LATENCY_STEP) * LATENCY_STEP;
 
 export interface EntrySheetProps {
   visible: boolean;
@@ -40,33 +69,99 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
   const { colors } = useTheme();
   const toast = useToast();
   const { height: windowHeight } = useWindowDimensions();
-  const { records, settings, today, saveSleep, deleteSleep } = useApp();
+  const { records, settings, today, latencyData, saveSleep, deleteSleep, updateSettings } = useApp();
 
   const startRecord = recordFor(records, initialDate);
+  const startTimes = startRecord ? recordTimes(startRecord) : null;
+  const [suggested] = useState(() => suggestTimes(records));
+
   const [date, setDate] = useState<DateISO>(initialDate);
+  // Існуючу ніч відкриваємо в тому вигляді, в якому її введено; нову — у способі, яким користувались востаннє.
+  const [mode, setMode] = useState<EntryMode>(startRecord ? (startTimes ? 'times' : 'duration') : settings.entryMode);
   const [minutes, setMinutes] = useState<number>(startRecord ? startRecord.minutes : suggestMinutes(records));
+  const [bed, setBed] = useState<number>(startTimes?.bed ?? suggested.bed);
+  const [wake, setWake] = useState<number>(startTimes?.wake ?? suggested.wake);
+  const [manualLatency, setManualLatency] = useState<number>(() =>
+    startTimes ? startTimes.latency : snapLatency(estimateLatency(latencyData, initialDate).minutes),
+  );
+  const [editing, setEditing] = useState<'bed' | 'wake'>('bed');
   const [busy, setBusy] = useState(false);
+  /** Користувач уже сам виставляв засинання в цій формі: тоді перемикання «Авто → Вручну» його не затирає. */
+  const typedLatency = useRef(false);
 
   const existing = useMemo(() => recordFor(records, date), [records, date]);
   const goal = settings.goalMinutes;
+  const auto = settings.autoLatency;
   const compact = windowHeight < 720;
+  const itemHeight = compact ? 38 : 44;
+  const rows = windowHeight >= 860 ? 5 : 3;
+  const maxHeight = windowHeight - 160;
+
+  const estimate = useMemo(() => estimateLatency(latencyData, date), [latencyData, date]);
+  const latency = auto ? estimate.minutes : manualLatency;
+  const problem = timesProblem(bed, wake, latency);
+  const timesMinutes = problem === null ? inBedMinutes(bed, wake) - latency : null;
+  const shownMinutes = mode === 'times' ? (timesMinutes ?? 0) : minutes;
+
+  const [contentHeight, setContentHeight] = useState(0);
 
   const changeDate = (delta: number) => {
     const next = addDays(date, delta);
     if (next > today) return;
     setDate(next);
     const found = recordFor(records, next);
-    setMinutes(found ? found.minutes : minutes);
+    if (!found) {
+      if (!typedLatency.current && !auto) setManualLatency(snapLatency(estimateLatency(latencyData, next).minutes));
+      return;
+    }
+    const foundTimes = recordTimes(found);
+    if (foundTimes) {
+      setBed(foundTimes.bed);
+      setWake(foundTimes.wake);
+      setManualLatency(foundTimes.latency);
+      setMode('times');
+    } else {
+      setMinutes(found.minutes);
+      setMode('duration');
+    }
+  };
+
+  const changeMode = (next: EntryMode) => {
+    if (next === mode) return;
+    // Від часів до тривалості переходимо без стрибка: беремо те, що щойно вийшло з часів.
+    if (next === 'duration' && timesMinutes !== null) setMinutes(timesMinutes);
+    setMode(next);
+    updateSettings({ entryMode: next }).catch(() => undefined);
+  };
+
+  const changeAuto = (next: boolean) => {
+    if (next === auto) return;
+    // Переходячи на «Вручну», починаємо з того, що щойно називала програма (якщо користувач ще нічого не вводив).
+    if (!next && !typedLatency.current) setManualLatency(snapLatency(estimate.minutes));
+    updateSettings({ autoLatency: next }).catch((failure: unknown) =>
+      toast.show(failure instanceof Error ? failure.message : 'Не вдалося змінити налаштування', 'info'),
+    );
+  };
+
+  const changeLatency = (value: number) => {
+    typedLatency.current = true;
+    setManualLatency(value);
   };
 
   const save = async () => {
     if (busy) return;
+    if (mode === 'times' && timesMinutes === null) return;
     setBusy(true);
     try {
-      await saveSleep({ date, minutes, source: 'manual' });
+      if (mode === 'times' && timesMinutes !== null) {
+        const times: SleepTimes = { bed, wake, latency, latencySource: auto ? 'auto' : 'manual' };
+        await saveSleep({ date, minutes: sleepMinutes(times), source: 'manual', times });
+      } else {
+        await saveSleep({ date, minutes, source: 'manual', times: null });
+      }
       successHaptic();
       onClose();
-      toast.show(`Збережено: ${formatDuration(minutes)}`);
+      toast.show(`Збережено: ${formatDuration(shownMinutes)}`);
     } catch (failure) {
       setBusy(false);
       toast.show(failure instanceof Error ? failure.message : 'Не вдалося зберегти', 'info');
@@ -93,8 +188,9 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
     ]);
   };
 
-  const reached = minutes >= goal;
+  const reached = shownMinutes >= goal;
   const canGoNext = addDays(date, 1) <= today;
+  const saveBlocked = mode === 'times' && timesMinutes === null;
 
   return (
     <View>
@@ -121,29 +217,126 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
         </Tap>
       </View>
 
-      <View style={{ alignItems: 'center', marginTop: compact ? 0 : 6, marginBottom: compact ? 6 : 12 }}>
-        <Duration minutes={minutes} variant="metricL" />
-        <Text variant="footnote" color={reached ? 'positive' : 'secondaryLabel'} style={{ marginTop: 2 }}>
-          {reached ? 'Ціль досягнуто' : `${formatDelta(minutes - goal)} до цілі ${formatDuration(goal)}`}
-        </Text>
-      </View>
-
-      <DurationPicker minutes={minutes} onChange={setMinutes} itemHeight={compact ? 38 : 44} />
+      <SegmentedControl options={MODE_OPTIONS} value={mode} onChange={changeMode} style={{ marginHorizontal: 20, marginTop: 2 }} />
 
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: compact ? 10 : 16 }}
+        style={{ maxHeight }}
+        scrollEnabled={contentHeight > maxHeight}
+        nestedScrollEnabled
+        bounces={false}
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={(_width, height) => setContentHeight(height)}
       >
-        {QUICK_VALUES.map((value) => (
-          <View key={value} style={{ marginRight: 8 }}>
-            <Chip label={formatClock(value)} selected={minutes === value} onPress={() => setMinutes(value)} accessibilityLabel={formatDuration(value)} />
-          </View>
-        ))}
+        <CrossFade id={mode}>
+          {mode === 'times' ? (
+            <View>
+              <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: 12 }}>
+                <TimeTile
+                  label="Ліг спати"
+                  selected={editing === 'bed'}
+                  onPress={() => setEditing('bed')}
+                  accessibilityLabel={`Ліг спати о ${formatTimeOfDay(bed)}. Змінити`}
+                  value={
+                    <Text variant="metricS" tabular>
+                      {formatTimeOfDay(bed)}
+                    </Text>
+                  }
+                />
+                <View style={{ width: 10 }} />
+                <TimeTile
+                  label="Прокинувся"
+                  selected={editing === 'wake'}
+                  onPress={() => setEditing('wake')}
+                  accessibilityLabel={`Прокинувся о ${formatTimeOfDay(wake)}. Змінити`}
+                  value={
+                    <Text variant="metricS" tabular>
+                      {formatTimeOfDay(wake)}
+                    </Text>
+                  }
+                />
+              </View>
+
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 22, marginTop: 12, marginBottom: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline' }} accessibilityLiveRegion="polite">
+                  <Text variant="footnote" color="secondaryLabel" style={{ marginRight: 8 }}>
+                    Сон
+                  </Text>
+                  {timesMinutes === null ? (
+                    <Text variant="title2">—</Text>
+                  ) : (
+                    <Duration minutes={timesMinutes} variant="title2" unitScale={0.7} />
+                  )}
+                </View>
+                <Text
+                  variant="footnote"
+                  color={problem ? 'danger' : reached ? 'positive' : 'secondaryLabel'}
+                  numberOfLines={2}
+                  align="right"
+                  style={{ flexShrink: 1, marginLeft: 12 }}
+                >
+                  {problem
+                    ? PROBLEM_TEXT[problem]
+                    : reached
+                      ? 'Ціль досягнуто'
+                      : `${formatDelta(shownMinutes - goal)} до цілі ${formatDuration(goal)}`}
+                </Text>
+              </View>
+
+              <TimePicker
+                minutes={editing === 'bed' ? bed : wake}
+                onChange={editing === 'bed' ? setBed : setWake}
+                label={editing === 'bed' ? 'Коли ліг спати' : 'Коли прокинувся'}
+                itemHeight={itemHeight}
+                rows={rows}
+              />
+
+              <View style={{ marginTop: 14 }}>
+                <LatencyEntryPanel
+                  auto={auto}
+                  onAutoChange={changeAuto}
+                  estimate={estimate}
+                  value={manualLatency}
+                  onChange={changeLatency}
+                  bed={bed}
+                />
+              </View>
+            </View>
+          ) : (
+            <View>
+              <View style={{ alignItems: 'center', marginTop: compact ? 4 : 10, marginBottom: compact ? 6 : 12 }}>
+                <Duration minutes={minutes} variant="metricL" />
+                <Text variant="footnote" color={reached ? 'positive' : 'secondaryLabel'} style={{ marginTop: 2 }}>
+                  {reached ? 'Ціль досягнуто' : `${formatDelta(minutes - goal)} до цілі ${formatDuration(goal)}`}
+                </Text>
+              </View>
+
+              <DurationPicker minutes={minutes} onChange={setMinutes} itemHeight={itemHeight} />
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: compact ? 10 : 16 }}
+              >
+                {QUICK_VALUES.map((value) => (
+                  <View key={value} style={{ marginRight: 8 }}>
+                    <Chip label={formatClock(value)} selected={minutes === value} onPress={() => setMinutes(value)} accessibilityLabel={formatDuration(value)} />
+                  </View>
+                ))}
+              </ScrollView>
+              {startTimes ? (
+                <Text variant="footnote" color="secondaryLabel" style={{ paddingHorizontal: 22, marginBottom: 8 }}>
+                  Збережете за тривалістю — часи «ліг» і «прокинувся» для цієї ночі буде прибрано.
+                </Text>
+              ) : null}
+            </View>
+          )}
+        </CrossFade>
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 20 }}>
-        <Button title={existing ? 'Оновити запис' : 'Зберегти'} onPress={save} disabled={busy} />
+      <View style={{ paddingHorizontal: 20, marginTop: mode === 'times' ? 12 : 0 }}>
+        <Button title={existing ? 'Оновити запис' : 'Зберегти'} onPress={save} disabled={busy || saveBlocked} />
         {existing ? (
           <Button title="Видалити запис" variant="plain" onPress={remove} disabled={busy} style={{ marginTop: 4 }} />
         ) : null}
