@@ -3,6 +3,7 @@ import { BackHandler, View } from 'react-native';
 
 import type { DateISO } from '../domain/types';
 import { useApp } from '../state/AppContext';
+import { useReminders } from '../state/useReminders';
 import { useTheme } from '../theme/ThemeProvider';
 import { Pager, usePager } from '../ui/Pager';
 import { TABS, TabBar } from '../ui/TabBar';
@@ -33,6 +34,9 @@ export function Root() {
   const openEntry = useCallback((date?: DateISO) => setSheet({ open: true, date: date ?? today }), [today]);
   const closeEntry = useCallback(() => setSheet((state) => ({ ...state, open: false })), []);
   const openStats = useCallback(() => goTo(STATS_PAGE), [goTo]);
+
+  // Нагадування про незаписану ніч; дотик по сповіщенню відкриває форму саме для тієї дати.
+  useReminders(openEntry);
 
   // Кнопка «Назад» на Android: спершу закриваємо аркуш, потім повертаємось на «Сьогодні», і лише тоді виходимо.
   useEffect(() => {

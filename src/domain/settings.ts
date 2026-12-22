@@ -50,6 +50,7 @@ export function parseSettings(raw: Record<string, string | undefined>): Settings
     remoteTips: parseBool(raw.remoteTips, DEFAULT_SETTINGS.remoteTips),
     entryMode: parseEntryMode(raw.entryMode),
     autoLatency: parseBool(raw.autoLatency, DEFAULT_SETTINGS.autoLatency),
+    reminders: parseBool(raw.reminders, DEFAULT_SETTINGS.reminders),
   };
 }
 
@@ -63,5 +64,6 @@ export function serializeSettings(patch: Partial<Settings>): Record<string, stri
   if (patch.remoteTips !== undefined) out.remoteTips = String(Boolean(patch.remoteTips));
   if (patch.entryMode !== undefined) out.entryMode = parseEntryMode(patch.entryMode);
   if (patch.autoLatency !== undefined) out.autoLatency = String(Boolean(patch.autoLatency));
+  if (patch.reminders !== undefined) out.reminders = String(Boolean(patch.reminders));
   return out;
 }

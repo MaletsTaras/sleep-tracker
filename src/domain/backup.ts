@@ -114,7 +114,7 @@ export function parseBackup(text: string): BackupParseResult {
   if (typeof obj.settings === 'object' && obj.settings !== null) {
     const raw = obj.settings as Record<string, unknown>;
     const asStrings: Record<string, string> = {};
-    for (const key of ['goalMinutes', 'theme', 'weekStartsOn', 'showTips', 'remoteTips', 'entryMode', 'autoLatency']) {
+    for (const key of ['goalMinutes', 'theme', 'weekStartsOn', 'showTips', 'remoteTips', 'entryMode', 'autoLatency', 'reminders']) {
       if (raw[key] !== undefined) asStrings[key] = String(raw[key]);
     }
     const parsed = parseSettings(asStrings);
@@ -126,6 +126,7 @@ export function parseBackup(text: string): BackupParseResult {
     if (asStrings.remoteTips !== undefined) settings.remoteTips = parsed.remoteTips;
     if (asStrings.entryMode !== undefined) settings.entryMode = parsed.entryMode;
     if (asStrings.autoLatency !== undefined) settings.autoLatency = parsed.autoLatency;
+    if (asStrings.reminders !== undefined) settings.reminders = parsed.reminders;
   }
 
   return {

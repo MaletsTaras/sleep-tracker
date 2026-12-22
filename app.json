@@ -30,6 +30,14 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#5856D6",
+          "defaultChannel": "sleep-reminders"
+        }
       ]
     ],
     "extra": {

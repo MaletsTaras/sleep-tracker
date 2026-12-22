@@ -69,6 +69,8 @@ export interface Settings {
    * Засинання визначає програма (за ручними записами, на яких вона вчиться). Вимкнено — користувач вводить його сам.
    */
   autoLatency: boolean;
+  /** Нагадувати сповіщеннями, якщо ніч ще не записано. */
+  reminders: boolean;
 }
 
 export const GOAL_MIN_MINUTES = 240; // 4 год
@@ -84,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   remoteTips: true,
   entryMode: 'times',
   autoLatency: false,
+  reminders: true,
 };
 
 /** Позначка, якою відмічаються демонстраційні записи. */

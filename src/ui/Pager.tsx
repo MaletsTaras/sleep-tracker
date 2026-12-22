@@ -89,7 +89,12 @@ export function usePager(count: number, initial = 0, onSettle?: (index: number) 
     [count, width, settle],
   );
 
-  useEffect(() => () => settleTimer.current && clearTimeout(settleTimer.current), []);
+  useEffect(
+    () => () => {
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+    },
+    [],
+  );
 
   // Поворот екрана чи зміна ширини: лишаємось на тій самій сторінці.
   useEffect(() => {

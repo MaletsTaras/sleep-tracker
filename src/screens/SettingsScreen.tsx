@@ -25,6 +25,7 @@ import { Text } from '../ui/Text';
 import { Toggle } from '../ui/Toggle';
 import { useToast } from '../ui/Toast';
 import { LatencySettingsPanel } from './LatencyPanel';
+import { RemindersGroup } from './RemindersGroup';
 
 const THEME_OPTIONS: readonly SegmentOption<ThemePreference>[] = [
   { value: 'system', label: 'Авто' },
@@ -168,6 +169,8 @@ export function SettingsScreen() {
       </ListGroup>
 
       <LatencySettingsPanel />
+
+      <RemindersGroup />
 
       <ListGroup header="Вигляд">
         <ListRow
