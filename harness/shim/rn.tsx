@@ -637,3 +637,7 @@ g.__back = () => {
   return false;
 };
 export const Dimensions: any = { get: () => ({ width: window.innerWidth, height: window.innerHeight, scale: 2, fontScale: 1 }) };
+
+export const Linking = {
+  openSettings: async () => { (globalThis as any).__openedSettings = true; },
+};
