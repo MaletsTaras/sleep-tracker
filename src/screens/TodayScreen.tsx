@@ -41,7 +41,13 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
   const manual = useMemo(() => dayValuesFor(records, 'manual'), [records]);
   const todayRecord = recordFor(records, today);
   const yesterday = addDays(today, -1);
-  const yesterdayMissing = manual.length > 0 && !manual.some((day) => day.date === yesterday);
+  // Пропущені вчора й позавчора. Позавчора пропонуємо лише тому, хто вів записи ще раніше.
+  const dayBefore = addDays(today, -2);
+  const has = (date: string) => manual.some((day) => day.date === date);
+  const missing = [
+    ...(manual.length > 0 && !has(yesterday) ? [{ date: yesterday, label: 'вчора' }] : []),
+    ...(manual.some((day) => day.date < dayBefore) && !has(dayBefore) ? [{ date: dayBefore, label: 'позавчора' }] : []),
+  ];
 
   const last7 = useMemo(() => recentDays(manual, today, 7), [manual, today]);
   const bars = useMemo(() => seriesToBars(last7, 'week'), [last7]);
@@ -137,19 +143,19 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
         </View>
       ) : null}
 
-      {yesterdayMissing ? (
-        <Tap onPress={() => onAdd(yesterday)} accessibilityLabel="Додати запис за вчора" style={{ marginTop: layout.gap }}>
+      {missing.map((item) => (
+        <Tap key={item.date} onPress={() => onAdd(item.date)} accessibilityLabel={`Додати запис за ${item.label}`} style={{ marginTop: layout.gap }}>
           <Card padding={14} style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Icon name="clock" size={20} color={colors.caution} />
             <Text variant="subhead" style={{ flex: 1, marginLeft: 10 }}>
-              Немає запису за вчора
+              Немає запису за {item.label}
             </Text>
             <Text variant="subhead" color="tint" style={{ fontFamily: fontFamilies.semibold }}>
               Додати
             </Text>
           </Card>
         </Tap>
-      ) : null}
+      ))}
 
       <View style={{ flexDirection: 'row', marginTop: layout.gap }}>
         <Tile

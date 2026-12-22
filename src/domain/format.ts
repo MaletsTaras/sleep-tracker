@@ -131,6 +131,7 @@ export function relativeDayLabel(date: DateISO, today: DateISO, diff: (a: DateIS
   const delta = diff(date, today);
   if (delta === 0) return 'Сьогодні';
   if (delta === 1) return 'Вчора';
+  if (delta === 2) return 'Позавчора';
   return formatDayMedium(date);
 }
 
@@ -140,6 +141,7 @@ export function relativeDayLong(date: DateISO, today: DateISO, diff: (a: DateISO
   const base = `${dayOf(date)} ${MONTHS_GENITIVE[monthOf(date) - 1]}`;
   if (delta === 0) return `Сьогодні, ${base}`;
   if (delta === 1) return `Вчора, ${base}`;
+  if (delta === 2) return `Позавчора, ${base}`;
   return capitalize(formatDayLong(date));
 }
 
