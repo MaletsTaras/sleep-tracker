@@ -2,14 +2,14 @@
   "expo": {
     "name": "Трекер сну",
     "slug": "sleep-tracker",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "sleeptracker",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F2F2F7",
     "android": {
-      "package": "com.sleeptracker.app",
+      "package": "com.slexxpy.sleeptracker.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-foreground.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",
@@ -30,7 +30,16 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
-      ]
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#5856D6",
+          "defaultChannel": "sleep-reminders"
+        }
+      ],
+      "expo-sqlite"
     ],
     "extra": {
       "eas": {

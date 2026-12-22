@@ -453,7 +453,7 @@ export const ScrollView: any = forwardRef((props: any, ref: any) => {
         const n = el.current;
         props.onScroll?.({ nativeEvent: { contentOffset: { x: n.scrollLeft, y: n.scrollTop }, contentSize: { width: n.scrollWidth, height: n.scrollHeight }, layoutMeasurement: { width: n.clientWidth, height: n.clientHeight } } });
       }}
-      style={{ ...BASE, flexDirection: h ? 'row' : 'column', overflowX: h ? 'auto' : 'hidden', overflowY: h ? 'hidden' : 'auto', scrollbarWidth: 'none', ...toCss(props.style) }}
+      style={{ ...BASE, flexDirection: h ? 'row' : 'column', overflowX: h ? 'auto' : 'hidden', overflowY: h ? 'hidden' : 'auto', scrollbarWidth: 'none', flexGrow: 1, flexShrink: 1, ...toCss(props.style) }}
     >
       <div ref={inner} style={{ ...BASE, flexDirection: h ? 'row' : 'column', flexGrow: 0, ...(h ? {} : { minWidth: '100%' }), ...toCss(props.contentContainerStyle) }}>
         {props.children}
@@ -637,3 +637,7 @@ g.__back = () => {
   return false;
 };
 export const Dimensions: any = { get: () => ({ width: window.innerWidth, height: window.innerHeight, scale: 2, fontScale: 1 }) };
+
+export const Linking = {
+  openSettings: async () => { (globalThis as any).__openedSettings = true; },
+};

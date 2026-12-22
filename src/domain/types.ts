@@ -52,6 +52,9 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 /** 0 — тиждень починається з неділі, 1 — з понеділка. */
 export type WeekStart = 0 | 1;
 
+/** Як вводити ніч: за часом (ліг / прокинувся) чи одразу за тривалістю. */
+export type EntryMode = 'times' | 'duration';
+
 export interface Settings {
   /** Ціль сну в хвилинах. */
   goalMinutes: number;
@@ -60,6 +63,14 @@ export interface Settings {
   showTips: boolean;
   /** Підвантажувати нові поради з інтернету (публічний JSON-файл). */
   remoteTips: boolean;
+  /** Останній обраний спосіб запису ночі: його форма відкривається першою. */
+  entryMode: EntryMode;
+  /**
+   * Засинання визначає програма (за ручними записами, на яких вона вчиться). Вимкнено — користувач вводить його сам.
+   */
+  autoLatency: boolean;
+  /** Нагадувати сповіщеннями, якщо ніч ще не записано. */
+  reminders: boolean;
 }
 
 export const GOAL_MIN_MINUTES = 240; // 4 год
@@ -73,6 +84,9 @@ export const DEFAULT_SETTINGS: Settings = {
   weekStartsOn: 1,
   showTips: true,
   remoteTips: true,
+  entryMode: 'times',
+  autoLatency: false,
+  reminders: true,
 };
 
 /** Позначка, якою відмічаються демонстраційні записи. */

@@ -59,6 +59,9 @@ const tab = async (page, label) => (await page.$(`[role=tablist]:last-of-type [r
     return { x: sheet.x, y: sheet.y, w: sheet.width, h: sheet.height };
   });
   check('аркуш запису відкрився', !!sheetRect && sheetRect.h > 300, sheetRect ? `h=${sheetRect.h.toFixed(0)} y=${sheetRect.y.toFixed(0)}` : '');
+  // форма відкривається в режимі «За часом»; цей сценарій перевіряє барабани тривалості
+  await page.locator('[role=tab]', { hasText: 'За тривалістю' }).last().click();
+  await page.waitForTimeout(700);
   await shot(page, '08-sheet');
   if (sheetRect) {
     // центрування цифр у барабані: група «число + підпис» відносно центра колонки
@@ -108,7 +111,9 @@ const tab = async (page, label) => (await page.$(`[role=tablist]:last-of-type [r
   await page.getByText('Прибрати демонстраційні дані', { exact: true }).click();
   await page.waitForTimeout(300);
   const alerts = await page.evaluate(() => window.__alerts.map((a) => ({ title: a.title, buttons: a.buttons.map((b) => b.text) })));
-  check('діалог видалення демо має кнопки', alerts.length === 1, JSON.stringify(alerts));
+  // діалог з'являється лише коли є змінені демо-записи; тут їх нема, тому видалення відбувається одразу
+  const removedToast = await page.evaluate(() => /Прибрано: \d+/.test(document.body.innerText));
+  check('незмінені демо-дані прибираються без діалогу', alerts.length === 0 && removedToast, JSON.stringify(alerts));
   await shot(page, '10-settings');
 
   console.log(logs.length ? 'LOGS:\n' + logs.join('\n') : 'LOGS: нічого');

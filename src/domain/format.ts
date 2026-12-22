@@ -83,6 +83,12 @@ export function formatClock(minutes: number): string {
   return `${h}:${String(m).padStart(2, '0')}`;
 }
 
+/** Час доби з нулем попереду: «07:05», «23:30». Приймає хвилини від півночі. */
+export function formatTimeOfDay(minutes: number): string {
+  const total = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 /** «+18 хв», «−1 год 5 хв», «0 хв». Мінус — справжній (U+2212). */
 export function formatDelta(minutes: number): string {
   const rounded = Math.round(minutes);
@@ -125,6 +131,7 @@ export function relativeDayLabel(date: DateISO, today: DateISO, diff: (a: DateIS
   const delta = diff(date, today);
   if (delta === 0) return 'Сьогодні';
   if (delta === 1) return 'Вчора';
+  if (delta === 2) return 'Позавчора';
   return formatDayMedium(date);
 }
 
@@ -134,6 +141,7 @@ export function relativeDayLong(date: DateISO, today: DateISO, diff: (a: DateISO
   const base = `${dayOf(date)} ${MONTHS_GENITIVE[monthOf(date) - 1]}`;
   if (delta === 0) return `Сьогодні, ${base}`;
   if (delta === 1) return `Вчора, ${base}`;
+  if (delta === 2) return `Позавчора, ${base}`;
   return capitalize(formatDayLong(date));
 }
 

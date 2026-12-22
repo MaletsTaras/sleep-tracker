@@ -84,10 +84,12 @@ test('форматування дат', () => {
 test('відносні дні', () => {
   assert.equal(relativeDayLabel('2026-10-03', '2026-10-03', diffDays), 'Сьогодні');
   assert.equal(relativeDayLabel('2026-10-02', '2026-10-03', diffDays), 'Вчора');
-  assert.equal(relativeDayLabel('2026-10-01', '2026-10-03', diffDays), 'чт, 1 жовт.');
+  assert.equal(relativeDayLabel('2026-09-30', '2026-10-03', diffDays), 'ср, 30 вер.');
   assert.equal(relativeDayLong('2026-10-03', '2026-10-03', diffDays), 'Сьогодні, 3 жовтня');
   assert.equal(relativeDayLong('2026-10-02', '2026-10-03', diffDays), 'Вчора, 2 жовтня');
-  assert.equal(relativeDayLong('2026-10-01', '2026-10-03', diffDays), 'Четвер, 1 жовтня');
+  assert.equal(relativeDayLabel('2026-10-01', '2026-10-03', diffDays), 'Позавчора');
+  assert.equal(relativeDayLong('2026-10-01', '2026-10-03', diffDays), 'Позавчора, 1 жовтня');
+  assert.equal(relativeDayLong('2026-09-30', '2026-10-03', diffDays), 'Середа, 30 вересня');
 });
 
 test('діапазони дат', () => {

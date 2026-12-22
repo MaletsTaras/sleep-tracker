@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { yearOf } from '../domain/dates';
-import { formatDayMedium, formatDays, formatDuration, formatPercent, plural } from '../domain/format';
+import { formatDayMedium, formatDays, formatDuration, formatPercent, formatTimeOfDay, plural } from '../domain/format';
 import { buildYearHeatmap } from '../domain/heatmap';
 import {
   canGoNext,
@@ -14,6 +14,7 @@ import {
   shiftAnchor,
   type PeriodKind,
 } from '../domain/stats';
+import { computeTimeStats } from '../domain/timeStats';
 import { SOURCE_LABELS, type DateISO, type SourceId } from '../domain/types';
 import { useApp } from '../state/AppContext';
 import { readoutFor, seriesToBars, weekdayBars } from '../state/chartData';
@@ -95,6 +96,11 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const heatmap = useMemo(
     () => (kind === 'year' ? buildYearHeatmap(days, yearOf(period.start), today, settings.weekStartsOn) : null),
     [kind, days, period.start, today, settings.weekStartsOn],
+  );
+  // Режим сну (коли лягає, прокидається, скільки засинає) є лише в ручних записів, де користувач вводив часи.
+  const timeStats = useMemo(
+    () => (activeSource === 'manual' ? computeTimeStats(records, { start: period.start, end: period.end }) : null),
+    [activeSource, records, period.start, period.end],
   );
   const readout = selected !== null ? readoutFor(stats.series[selected], kind) : null;
 
@@ -290,6 +296,56 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
               caption={std !== null ? 'Типове відхилення' : 'Потрібно 2+ записи'}
             />
           </View>
+
+          {timeStats && timeStats.nights > 0 ? (
+            <>
+              <SectionTitle title="Режим сну" />
+              <View style={{ flexDirection: 'row' }}>
+                <Tile
+                  style={{ flex: 1, marginRight: layout.gap / 2 }}
+                  label="Лягаю о"
+                  icon="bed"
+                  value={
+                    <Text variant="metricM" tabular numberOfLines={1}>
+                      {timeStats.avgBed !== null ? formatTimeOfDay(timeStats.avgBed) : '—'}
+                    </Text>
+                  }
+                  caption={timeStats.bedSpread !== null ? `Розкид ±${Math.max(1, Math.round(timeStats.bedSpread))} хв` : 'Середній час'}
+                />
+                <Tile
+                  style={{ flex: 1, marginLeft: layout.gap / 2 }}
+                  label="Прокидаюсь о"
+                  icon="sun"
+                  value={
+                    <Text variant="metricM" tabular numberOfLines={1}>
+                      {timeStats.avgWake !== null ? formatTimeOfDay(timeStats.avgWake) : '—'}
+                    </Text>
+                  }
+                  caption="Середній час"
+                />
+              </View>
+              <View style={{ flexDirection: 'row', marginTop: layout.gap }}>
+                <Tile
+                  style={{ flex: 1, marginRight: layout.gap / 2 }}
+                  label="Засинаю за"
+                  icon="clock"
+                  value={<Duration minutes={timeStats.avgLatency ?? 0} />}
+                  caption={
+                    timeStats.autoNights > 0
+                      ? `${timeStats.autoNights} з ${timeStats.nights} ${plural(timeStats.nights, 'ночі', 'ночей', 'ночей')} — оцінка програми`
+                      : 'За вашими записами'
+                  }
+                />
+                <Tile
+                  style={{ flex: 1, marginLeft: layout.gap / 2 }}
+                  label="Сон від часу в ліжку"
+                  icon="target"
+                  value={<Text variant="metricM">{timeStats.efficiency !== null ? formatPercent(timeStats.efficiency) : '—'}</Text>}
+                  caption={`За ${timeStats.nights} ${plural(timeStats.nights, 'ніч', 'ночі', 'ночей')} із часами`}
+                />
+              </View>
+            </>
+          ) : null}
 
           <SectionTitle title="Скільки ночей по годинах" />
           <Card>

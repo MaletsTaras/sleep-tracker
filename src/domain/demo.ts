@@ -7,6 +7,7 @@
 
 import { addDays, diffDays, weekdayMon0 } from './dates';
 import { createRng } from './random';
+import { LATENCY_STEP, withTimes, wrapClock, type SleepTimes } from './sleepTimes';
 import { DEMO_META_KEY, isDemoRecord, isEditedDemoRecord, type DateISO, type SleepInput, type SleepRecord } from './types';
 
 /** Скільки днів охоплює демонстраційний набір: з запасом на цілий рік, щоб було що показати на «Рік у крапках». */
@@ -15,8 +16,24 @@ export const DEMO_DAYS = 400;
 /** Для скількох останніх днів додаємо «дані годинника» (щоб можна було спробувати перемикач джерел). */
 const DEMO_WATCH_DAYS = 150;
 
+/** Для скількох останніх днів демонстраційні ночі мають ще й часи ліг/прокинувся/засинання. */
+const DEMO_TIMES_DAYS = 150;
+
+/** Правдоподібні часи для ночі тривалістю `minutes`: засинання довшає перед вихідними, а підйом пізніший у вихідні. */
+function demoTimes(rng: () => number, weekday: number, minutes: number): SleepTimes {
+  const free = weekday >= 5;
+  const wake = wrapClock(6 * 60 + 40 + (free ? 70 : 0) + Math.round((rng() + rng() - 1) * 40));
+  const latency = Math.min(
+    90,
+    Math.max(0, Math.round((8 + (free ? 12 : 4) + (rng() + rng() - 1) * 16) / LATENCY_STEP) * LATENCY_STEP),
+  );
+  return { bed: wrapClock(wake - minutes - latency), wake, latency, latencySource: 'manual' };
+}
+
 export function generateDemoRecords(today: DateISO, days = 90, seed = 20261003): SleepInput[] {
   const rng = createRng(seed);
+  // Часи беруть числа з окремого генератора: тривалості сну лишаються такими, якими були до появи часів.
+  const timesRng = createRng(seed ^ 0x2545f491);
   const out: SleepInput[] = [];
   for (let i = 0; i < days; i += 1) {
     const date = addDays(today, -i);
@@ -28,7 +45,13 @@ export function generateDemoRecords(today: DateISO, days = 90, seed = 20261003):
     // Сума трьох рівномірних величин дає приблизно «дзвоноподібний» розкид.
     const noise = (rng() + rng() + rng() - 1.5) * 100;
     const minutes = Math.min(660, Math.max(240, Math.round((base + noise) / 5) * 5));
-    out.push({ date, minutes, source: 'manual', meta: { [DEMO_META_KEY]: true } });
+    const meta = { [DEMO_META_KEY]: true };
+    out.push({
+      date,
+      minutes,
+      source: 'manual',
+      meta: i < DEMO_TIMES_DAYS ? withTimes(meta, demoTimes(timesRng, weekday, minutes)) : meta,
+    });
   }
   return out;
 }

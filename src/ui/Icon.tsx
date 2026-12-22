@@ -24,6 +24,7 @@ const ICONS = {
   chevronRight: [p('M9.5 5.5L16 12l-6.5 6.5')],
   chevronDown: [p('M5.5 9.5L12 16l6.5-6.5')],
   check: [p('M5 12.5l4.5 4.5L19 7')],
+  bell: [p('M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5 M4.5 16.5h15 M10 19.5a2.2 2.2 0 0 0 4 0')],
   close: [p('M6.5 6.5l11 11 M17.5 6.5l-11 11')],
   minus: [p('M5 12h14')],
   trash: [

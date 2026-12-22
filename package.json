@@ -1,6 +1,6 @@
 {
   "name": "sleep-tracker",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "main": "index.ts",
   "scripts": {
@@ -19,6 +19,7 @@
     "expo-font": "~57.0.0",
     "expo-haptics": "~57.0.0",
     "expo-linear-gradient": "~57.0.0",
+    "expo-notifications": "~57.0.25",
     "expo-splash-screen": "~57.0.0",
     "expo-sqlite": "~57.0.0",
     "expo-status-bar": "~57.0.0",

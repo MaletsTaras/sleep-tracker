@@ -7,6 +7,7 @@ import { Pressable, Text as NativeText, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createSqliteRepository } from './src/data/openDatabase';
+import { configureNotifications } from './src/integrations/notifications';
 import { Root } from './src/screens/Root';
 import { AppProvider, useApp } from './src/state/AppContext';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
@@ -16,6 +17,8 @@ import { ToastProvider } from './src/ui/Toast';
 
 // Заставка лишається на екрані, доки не готові шрифти й база даних.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+configureNotifications();
 
 const createRepository = () => createSqliteRepository();
 
