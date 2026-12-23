@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
-import { yearOf } from '../domain/dates';
+import { monthOf, yearOf } from '../domain/dates';
 import { formatDayMedium, formatDays, formatDuration, formatPercent, formatTimeOfDay, plural } from '../domain/format';
 import { buildYearHeatmap } from '../domain/heatmap';
 import {
@@ -27,6 +27,7 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { BarChart } from '../ui/charts/BarChart';
 import { HBars, type HBarRow } from '../ui/charts/HBars';
+import { MonthHeatmap } from '../ui/charts/MonthHeatmap';
 import { YearHeatmap } from '../ui/charts/YearHeatmap';
 import { DeltaBadge } from '../ui/DeltaBadge';
 import { Duration } from '../ui/Duration';
@@ -68,7 +69,7 @@ export interface StatsScreenProps {
 
 export function StatsScreen({ onAdd }: StatsScreenProps) {
   const { colors } = useTheme();
-  const { records, settings, today } = useApp();
+  const { records, settings, today, updateSettings } = useApp();
   const demoControls = useDemoControls();
 
   const [kind, setKind] = useState<PeriodKind>('week');
@@ -97,9 +98,9 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const bars = useMemo(() => seriesToBars(stats.series, kind), [stats.series, kind]);
   const weekdays = useMemo(() => weekdayBars(stats.weekdayAverages, settings.weekStartsOn), [stats.weekdayAverages, settings.weekStartsOn]);
   const insights = useMemo(() => buildInsights(stats), [stats]);
-  // «Рік у крапках» показуємо лише в річному режимі; джерело (мої записи / годинник) те саме, що й у решти статистики.
+  // Сітка «в крапках» є в місяці та році; джерело (мої записи / годинник) те саме, що й у решти статистики.
   const heatmap = useMemo(
-    () => (kind === 'year' ? buildYearHeatmap(days, yearOf(period.start), today, settings.weekStartsOn) : null),
+    () => (kind !== 'week' ? buildYearHeatmap(days, yearOf(period.start), today, settings.weekStartsOn) : null),
     [kind, days, period.start, today, settings.weekStartsOn],
   );
   // Режим сну (коли лягає, прокидається, скільки засинає) є лише в ручних записів, де користувач вводив часи.
@@ -393,11 +394,27 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
             </>
           ) : null}
 
-          {heatmap ? (
+          {heatmap && kind === 'month' ? (
+            <>
+              <SectionTitle title="Місяць у крапках" />
+              <Card padding={18}>
+                <MonthHeatmap heatmap={heatmap} month={monthOf(period.start)} weekStartsOn={settings.weekStartsOn} />
+              </Card>
+            </>
+          ) : null}
+
+          {heatmap && kind === 'year' ? (
             <>
               <SectionTitle title="Рік у крапках" />
               <Card padding={18}>
-                <YearHeatmap heatmap={heatmap} weekStartsOn={settings.weekStartsOn} />
+                <YearHeatmap
+                  heatmap={heatmap}
+                  weekStartsOn={settings.weekStartsOn}
+                  byMonth={settings.heatByMonth}
+                  onByMonthChange={(byMonth) => {
+                    updateSettings({ heatByMonth: byMonth }).catch(() => undefined);
+                  }}
+                />
               </Card>
             </>
           ) : null}

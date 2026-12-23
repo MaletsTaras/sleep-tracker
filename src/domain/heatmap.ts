@@ -3,7 +3,7 @@
  * Чисті функції: приймають записи й повертають сітку «тижні × дні тижня», нічого не знають про екран.
  */
 
-import { addDays, diffDays, endOfYear, monthOf, startOfWeek, weekdayIndex } from './dates';
+import { addDays, dayOf, diffDays, endOfYear, monthOf, startOfWeek, weekdayIndex } from './dates';
 import { toDayMap, type DayValue } from './stats';
 import type { DateISO, WeekStart } from './types';
 
@@ -120,7 +120,51 @@ export function cellAt(heatmap: Heatmap, week: number, day: number): HeatCell | 
   if (!Number.isInteger(week) || !Number.isInteger(day) || day < 0 || day > 6 || week < 0) return null;
   return heatmap.cells[week * 7 + day - heatmap.lead] ?? null;
 }
-/** Місяць, до якого належить клітинка (1..12). */
-export function cellMonth(cell: HeatCell): number {
-  return monthOf(cell.date);
+/** Усі дні місяця `month` (1..12) із сітки року. */
+export function monthCells(heatmap: Heatmap, month: number): HeatCell[] {
+  return heatmap.cells.filter((cell) => monthOf(cell.date) === month);
+}
+
+export interface PlacedCell {
+  cell: HeatCell;
+  /** Номер рядка на екрані. */
+  line: number;
+}
+
+export interface HeatLayout {
+  cells: PlacedCell[];
+  /** Біля якого рядка підписати кожен місяць. */
+  labels: { month: number; line: number }[];
+  /** Для кожного рядка — скільки перерв між місяцями перед ним. */
+  lineBlocks: number[];
+}
+
+/**
+ * Розкладка сітки по рядках.
+ *
+ * Суцільно: рядок = тиждень; місяць підписано біля першого тижня, де його днів більшість (щонайменше 4 з 7).
+ * По місяцях: кожен місяць починається з нового рядка, дні тижня лишаються у своїх стовпцях.
+ * Усе рахується з календаря, тож працює для будь-якого року.
+ */
+export function layoutHeatmap(heatmap: Heatmap, byMonth: boolean): HeatLayout {
+  const cells: PlacedCell[] = [];
+  const labels: HeatLayout['labels'] = [];
+  const lineBlocks: number[] = [];
+  let line = 0;
+
+  heatmap.cells.forEach((cell, index) => {
+    const first = dayOf(cell.date) === 1;
+    const month = monthOf(cell.date);
+    if (!byMonth) line = cell.week;
+    else if (index > 0 && (cell.day === 0 || first)) line += 1;
+    cells.push({ cell, line });
+    lineBlocks[line] = byMonth ? month - 1 : 0;
+    if (first) {
+      // Четвертий і пізніші дні тижня лишають новому місяцю меншість: підпис переходить на наступний рядок.
+      const shift = !byMonth && month > 1 && cell.day > 3 ? 1 : 0;
+      labels.push({ month, line: line + shift });
+    }
+  });
+
+  return { cells, labels, lineBlocks };
 }

@@ -71,6 +71,8 @@ export interface Settings {
   autoLatency: boolean;
   /** Нагадувати сповіщеннями, якщо ніч ще не записано. */
   reminders: boolean;
+  /** «Рік у крапках»: кожен місяць з нового рядка (інакше — суцільно). */
+  heatByMonth: boolean;
 }
 
 export const GOAL_MIN_MINUTES = 240; // 4 год
@@ -87,6 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   entryMode: 'times',
   autoLatency: false,
   reminders: true,
+  heatByMonth: false,
 };
 
 /** Позначка, якою відмічаються демонстраційні записи. */
