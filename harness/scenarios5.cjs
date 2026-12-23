@@ -38,6 +38,24 @@ async function wobblyTap(page, locator, dx, dy) {
   await page.waitForTimeout(900);
   check('потягнути за заголовок донизу — аркуш закривається', !(await sheetOpen(page)));
 
+  // «За днями тижня»: тап по стовпчику показує день і середнє (місяць і рік).
+  await page.locator('[role=tab][aria-label="Статистика"]').last().click();
+  await page.waitForTimeout(900);
+  for (const period of ['Місяць', 'Рік']) {
+    await page.locator('[role=tab]', { hasText: period }).last().click();
+    await page.waitForTimeout(900);
+    const bar = page.locator('[aria-label^="понеділок:"]').last();
+    await bar.scrollIntoViewIfNeeded();
+    await bar.click();
+    await page.waitForTimeout(500);
+    const t = await page.evaluate(() => document.body.innerText);
+    check(`дні тижня, ${period.toLowerCase()}: тап показує час`, /Понеділок · \d+ (ніч|ночі|ночей)\n+[^\n]*год[^\n]*у середньому/.test(t), (t.match(/Понеділок[^\n]*\n+[^\n]*/) || [''])[0].replace(/\n+/g, ' | '));
+    if (period === 'Місяць') await shot(page, 'h-weekday');
+    await bar.click();
+    await page.waitForTimeout(300);
+    check(`дні тижня, ${period.toLowerCase()}: повторний тап знімає вибір`, /Торкніться дня/.test(await page.evaluate(() => document.body.innerText)));
+  }
+
   const real = logs.filter((l) => !/ERR_FILE_NOT_FOUND/.test(l));
   console.log('LOGS:', real.length ? real : 'нічого');
   console.log(`Підсумок: ${results.filter(Boolean).length}/${results.length}`);

@@ -17,7 +17,7 @@ import {
 import { computeTimeStats } from '../domain/timeStats';
 import { SOURCE_LABELS, type DateISO, type SourceId } from '../domain/types';
 import { useApp } from '../state/AppContext';
-import { readoutFor, seriesToBars, weekdayBars } from '../state/chartData';
+import { readoutFor, seriesToBars, weekdayBars, weekdayReadout } from '../state/chartData';
 import { buildInsights, dayValuesFor, hasSource } from '../state/selectors';
 import { useDemoControls } from '../state/useDemoControls';
 import { layout } from '../theme/layout';
@@ -76,7 +76,12 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const [source, setSource] = useState<SourceId>('manual');
   const [selected, setSelected] = useState<number | null>(null);
 
-  useEffect(() => setSelected(null), [kind, anchor, source]);
+  const [weekday, setWeekday] = useState<number | null>(null);
+
+  useEffect(() => {
+    setSelected(null);
+    setWeekday(null);
+  }, [kind, anchor, source]);
 
   const showSourceSwitch = hasSource(records, 'watch');
   const activeSource: SourceId = showSourceSwitch ? source : 'manual';
@@ -103,6 +108,8 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
     [activeSource, records, period.start, period.end],
   );
   const readout = selected !== null ? readoutFor(stats.series[selected], kind) : null;
+  const dayReadout =
+    weekday !== null ? weekdayReadout(stats.weekdayAverages, stats.weekdayCounts, settings.weekStartsOn, weekday) : null;
 
   const maxBucket = Math.max(0, ...stats.buckets.map((bucket) => bucket.count));
   const bucketRows: HBarRow[] = stats.buckets.map((bucket) => ({
@@ -359,10 +366,20 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
             <>
               <SectionTitle title="За днями тижня" />
               <Card>
-                <Text variant="footnote" color="secondaryLabel" style={{ marginBottom: 12 }}>
-                  Середня тривалість сну
-                </Text>
-                <BarChart data={weekdays} goal={settings.goalMinutes} plotHeight={120} showYAxis={false} />
+                <View style={{ marginBottom: 12 }}>
+                  <Text variant="footnote" color="secondaryLabel">
+                    {dayReadout ? dayReadout.title : 'Середня тривалість сну'}
+                  </Text>
+                  <Text variant="title3">{dayReadout ? dayReadout.value : 'Торкніться дня'}</Text>
+                </View>
+                <BarChart
+                  data={weekdays}
+                  goal={settings.goalMinutes}
+                  plotHeight={120}
+                  showYAxis={false}
+                  selectedIndex={weekday}
+                  onSelect={setWeekday}
+                />
               </Card>
             </>
           ) : null}
