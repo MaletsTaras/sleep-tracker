@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
+import { cyclicDistance, homeIndex, nearestIndex, wheelLength, wrapIndex } from '../domain/wheel';
 import { fontFamilies } from '../theme/typography';
 import { selectionHaptic } from './haptics';
 import { Text } from './Text';
@@ -18,6 +19,8 @@ const UNIT_W = 34;
 const GROUP_W = NUM_W + UNIT_GAP + UNIT_W;
 /** Відступ числа від середини, коли між двома барабанами стоїть двокрапка (час доби). */
 const COLON_HALF = 12;
+/** Пауза без подій прокрутки, після якої вважаємо, що барабан зупинився. */
+const SETTLE_MS = 160;
 
 export interface WheelProps {
   count: number;
@@ -33,47 +36,98 @@ export interface WheelProps {
   onChange: (value: number) => void;
 }
 
+interface RowProps {
+  text: string;
+  /** Відстань від вибраного числа: 0 — вибране, далі дедалі блідіші. */
+  distance: number;
+  itemHeight: number;
+  hasUnit: boolean;
+  side: 'left' | 'right';
+}
+
+/** Рядки повторюються кількома колами, тож перемальовуємо лише ті, що змінили яскравість. */
+const Row = memo(function Row({ text, distance, itemHeight, hasUnit, side }: RowProps) {
+  const opacity = distance === 0 ? 1 : distance === 1 ? 0.55 : distance === 2 ? 0.28 : 0.14;
+  return (
+    <View style={{ height: itemHeight, justifyContent: 'center', alignItems: 'center' }}>
+      <View
+        style={
+          hasUnit
+            ? { width: GROUP_W, paddingRight: UNIT_GAP + UNIT_W, alignItems: 'flex-end' }
+            : { width: '100%', paddingHorizontal: COLON_HALF, alignItems: side === 'left' ? 'flex-end' : 'flex-start' }
+        }
+      >
+        <Text variant="title2" tabular numberOfLines={1} style={{ opacity, fontFamily: distance === 0 ? fontFamilies.bold : fontFamilies.medium }}>
+          {text}
+        </Text>
+      </View>
+    </View>
+  );
+});
+
+/** Барабан, що крутиться по колу: після останнього значення знову йде перше. */
 export function Wheel({ count, value, unit, side = 'left', label, pad, itemHeight, rows = WHEEL_ROWS, onChange }: WheelProps) {
   const ref = useRef<ScrollView>(null);
   const ready = useRef(false);
-  /** Індекс, який барабан зараз показує. */
-  const shown = useRef(value);
+  /** Рядок списку, який барабан зараз показує (значення — його остача від `count`). */
+  const shown = useRef(homeIndex(value, count));
   /** Куди барабан їде програмно (кнопки швидкого вибору, зміна дати); під час руху події прокрутки ігноруємо. */
   const travelTo = useRef<number | null>(null);
+  const dragging = useRef(false);
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [active, setActive] = useState(value);
   const padY = (itemHeight * (rows - 1)) / 2;
 
+  const jumpTo = (index: number, animated: boolean) => ref.current?.scrollTo({ y: index * itemHeight, animated });
+
+  /** Коли прокрутка зупинилась, непомітно повертаємось у середнє коло, щоб було куди крутити далі. */
+  const settleLater = () => {
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
+      if (dragging.current || travelTo.current !== null) return;
+      const home = homeIndex(wrapIndex(shown.current, count), count);
+      if (home === shown.current) return;
+      shown.current = home;
+      jumpTo(home, false);
+    }, SETTLE_MS);
+  };
+
+  useEffect(() => () => clearTimeout(settle.current), []);
+
   useEffect(() => {
-    if (!ready.current || value === shown.current) return undefined;
-    shown.current = value;
-    travelTo.current = value;
+    if (!ready.current || value === wrapIndex(shown.current, count)) return undefined;
+    const home = homeIndex(wrapIndex(shown.current, count), count);
+    if (home !== shown.current) jumpTo(home, false);
+    const target = nearestIndex(home, value, count);
+    shown.current = target;
+    travelTo.current = target;
     setActive(value);
-    ref.current?.scrollTo({ y: value * itemHeight, animated: true });
+    jumpTo(target, true);
     const release = setTimeout(() => {
-      if (travelTo.current === value) travelTo.current = null;
+      if (travelTo.current === target) travelTo.current = null;
     }, 700);
     return () => clearTimeout(release);
-  }, [value, itemHeight]);
+  }, [value, count, itemHeight]);
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!ready.current) return;
-    const index = Math.min(count - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.y / itemHeight)));
+    const index = Math.min(wheelLength(count) - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.y / itemHeight)));
     if (travelTo.current !== null) {
       if (index === travelTo.current) travelTo.current = null;
       return;
     }
-    if (index !== shown.current) {
-      shown.current = index;
-      setActive(index);
-      selectionHaptic();
-      onChange(index);
-    }
+    settleLater();
+    if (index === shown.current) return;
+    const before = wrapIndex(shown.current, count);
+    const next = wrapIndex(index, count);
+    shown.current = index;
+    if (next === before) return;
+    setActive(next);
+    selectionHaptic();
+    onChange(next);
   };
 
-  const step = (delta: number) => {
-    const next = Math.min(count - 1, Math.max(0, shown.current + delta));
-    if (next !== shown.current) onChange(next);
-  };
+  const step = (delta: number) => onChange(wrapIndex(wrapIndex(shown.current, count) + delta, count));
 
   return (
     <View
@@ -95,35 +149,32 @@ export function Wheel({ count, value, unit, side = 'left', label, pad, itemHeigh
         snapToAlignment="start"
         scrollEventThrottle={16}
         onScroll={onScroll}
+        onScrollBeginDrag={() => {
+          dragging.current = true;
+          travelTo.current = null;
+        }}
+        onScrollEndDrag={() => {
+          dragging.current = false;
+          settleLater();
+        }}
         onContentSizeChange={() => {
           if (ready.current) return;
           ready.current = true;
-          ref.current?.scrollTo({ y: shown.current * itemHeight, animated: false });
+          jumpTo(shown.current, false);
         }}
         contentContainerStyle={{ paddingVertical: padY }}
       >
-        {Array.from({ length: count }, (_, index) => {
-          const distance = Math.abs(index - active);
-          const opacity = distance === 0 ? 1 : distance === 1 ? 0.55 : distance === 2 ? 0.28 : 0.14;
+        {Array.from({ length: wheelLength(count) }, (_, index) => {
+          const number = wrapIndex(index, count);
           return (
-            <View key={index} style={{ height: itemHeight, justifyContent: 'center', alignItems: 'center' }}>
-              <View
-                style={
-                  unit
-                    ? { width: GROUP_W, paddingRight: UNIT_GAP + UNIT_W, alignItems: 'flex-end' }
-                    : { width: '100%', paddingHorizontal: COLON_HALF, alignItems: side === 'left' ? 'flex-end' : 'flex-start' }
-                }
-              >
-                <Text
-                  variant="title2"
-                  tabular
-                  numberOfLines={1}
-                  style={{ opacity, fontFamily: distance === 0 ? fontFamilies.bold : fontFamilies.medium }}
-                >
-                  {pad ? String(index).padStart(2, '0') : String(index)}
-                </Text>
-              </View>
-            </View>
+            <Row
+              key={index}
+              text={pad ? String(number).padStart(2, '0') : String(number)}
+              distance={Math.min(3, cyclicDistance(number, active, count))}
+              itemHeight={itemHeight}
+              hasUnit={Boolean(unit)}
+              side={side}
+            />
           );
         })}
       </ScrollView>
