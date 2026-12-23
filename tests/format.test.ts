@@ -19,8 +19,7 @@ import {
   relativeDayLabel,
   relativeDayLong,
   splitHM,
-  weekdayLabels,
-} from '../src/domain/format';
+  weekdayLabels, formatMoment } from '../src/domain/format';
 
 test('множина за українськими правилами', () => {
   const day = (n: number) => formatDays(n);
@@ -114,4 +113,12 @@ test('підписи днів тижня залежать від початку 
     weekdayLabels(0).map((d) => d.mon0),
     [6, 0, 1, 2, 3, 4, 5],
   );
+});
+
+test('момент часу поруч із сьогоднішнім днем', () => {
+  const at = (d: number, h: number, m: number) => new Date(2026, 11, d, h, m).getTime();
+  assert.equal(formatMoment(at(23, 9, 5), '2026-12-23'), 'сьогодні о 09:05');
+  assert.equal(formatMoment(at(22, 23, 10), '2026-12-23'), 'вчора о 23:10');
+  assert.equal(formatMoment(at(24, 7, 0), '2026-12-23'), 'завтра о 07:00');
+  assert.equal(formatMoment(at(1, 7, 0), '2026-12-23'), 'вт, 1 груд. о 07:00');
 });

@@ -77,6 +77,23 @@ interface CacheEntry {
   tips: Tip[];
 }
 
+/** Що зараз лежить у кеші інтернет-порад. */
+export interface RemoteStatus {
+  /** Коли стрічку востаннє завантажено (мс від епохи). */
+  fetchedAt: number;
+  count: number;
+}
+
+const listeners = new Set<() => void>();
+
+/** Повідомляє про кожне вдале завантаження стрічки. Повертає функцію відписки. */
+export function onRemoteTipsUpdated(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export class RemoteTipsProvider implements TipsProvider {
   readonly id = 'remote';
 
@@ -102,21 +119,39 @@ export class RemoteTipsProvider implements TipsProvider {
     if (cached && cached.tips.length > 0 && now - cached.fetchedAt < maxAge) return cached.tips;
 
     try {
-      const controller = typeof AbortController === 'undefined' ? null : new AbortController();
-      const timer = controller ? setTimeout(() => controller.abort(), this.deps.timeoutMs ?? 8_000) : null;
-      try {
-        const response = await this.deps.fetchImpl(this.deps.url, controller ? { signal: controller.signal } : undefined);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const feed = parseTipsFeed(await response.json());
-        if (!feed || feed.tips.length === 0) throw new Error('Порожня або некоректна стрічка');
-        await this.deps.store.set(CACHE_KEY, JSON.stringify({ fetchedAt: now, tips: feed.tips } satisfies CacheEntry));
-        return feed.tips;
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
+      return (await this.download(now)).tips;
     } catch {
       // Немає інтернету чи стрічка зламана — працюємо зі старим кешем, якщо він є.
       return cached?.tips ?? [];
+    }
+  }
+
+  /** Стан кешу без звернення в мережу; null — ще нічого не завантажено. */
+  async status(): Promise<RemoteStatus | null> {
+    const cached = await this.readCache();
+    return cached && cached.tips.length > 0 ? { fetchedAt: cached.fetchedAt, count: cached.tips.length } : null;
+  }
+
+  /** Завантажує стрічку зараз, не чекаючи кінця доби. Кидає помилку, якщо не вдалося. */
+  async refresh(): Promise<RemoteStatus> {
+    const entry = await this.download((this.deps.now ?? Date.now)());
+    return { fetchedAt: entry.fetchedAt, count: entry.tips.length };
+  }
+
+  private async download(now: number): Promise<CacheEntry> {
+    const controller = typeof AbortController === 'undefined' ? null : new AbortController();
+    const timer = controller ? setTimeout(() => controller.abort(), this.deps.timeoutMs ?? 8_000) : null;
+    try {
+      const response = await this.deps.fetchImpl(this.deps.url, controller ? { signal: controller.signal } : undefined);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const feed = parseTipsFeed(await response.json());
+      if (!feed || feed.tips.length === 0) throw new Error('Порожня або некоректна стрічка');
+      const entry: CacheEntry = { fetchedAt: now, tips: feed.tips };
+      await this.deps.store.set(CACHE_KEY, JSON.stringify(entry));
+      listeners.forEach((listener) => listener());
+      return entry;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 }

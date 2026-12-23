@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { features, TIPS_FEED_URL } from '../config/features';
 import { LOCAL_TIPS } from '../tips/localTips';
 import { createRemoteTipsProvider, mergeTips } from '../tips/provider';
+import { onRemoteTipsUpdated } from '../tips/remote';
 import { nextSlotStart, pickBySlot, slotIndex } from '../tips/rotation';
 import type { KeyValueStore, Tip } from '../tips/types';
 
@@ -49,9 +50,12 @@ export function useCurrentTip(enabled: boolean, store: KeyValueStore, remoteEnab
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') refresh();
     });
+    // «Оновити зараз» у параметрах: підхоплюємо свіжу стрічку одразу.
+    const unsubscribe = onRemoteTipsUpdated(refresh);
     return () => {
       cancelled = true;
       subscription.remove();
+      unsubscribe();
     };
   }, [enabled, useRemote, store]);
 

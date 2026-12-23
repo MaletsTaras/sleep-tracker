@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { Alert, Share, View } from 'react-native';
 
 import { createBackup, parseBackup } from '../domain/backup';
-import { formatDuration, formatRecords } from '../domain/format';
+import { formatDuration, formatMoment, formatRecords, plural } from '../domain/format';
 import {
   GOAL_MAX_MINUTES,
   GOAL_MIN_MINUTES,
@@ -14,6 +14,7 @@ import {
 } from '../domain/types';
 import { useApp } from '../state/AppContext';
 import { useDemoControls } from '../state/useDemoControls';
+import { useRemoteTips } from '../state/useRemoteTips';
 import { useTheme } from '../theme/ThemeProvider';
 import { fontFamilies } from '../theme/typography';
 import { successHaptic, warningHaptic } from '../ui/haptics';
@@ -51,7 +52,8 @@ function SoonPill() {
 
 export function SettingsScreen() {
   const toast = useToast();
-  const { records, settings, hasDemo, updateSettings, restoreBackup, eraseEverything } = useApp();
+  const { records, settings, today, hasDemo, tipsStore, updateSettings, restoreBackup, eraseEverything } = useApp();
+  const remoteTips = useRemoteTips(tipsStore);
   const demoControls = useDemoControls();
 
   const realRecordCount = records.filter((record) => !isDemoRecord(record)).length;
@@ -64,6 +66,25 @@ export function SettingsScreen() {
       toast.show(failure instanceof Error ? failure.message : 'Не вдалося виконати дію', 'info');
     }
   };
+
+  const tipsCount = (count: number) => `${count} ${plural(count, 'порада', 'поради', 'порад')}`;
+
+  const updateTips = async () => {
+    if (remoteTips.busy) return;
+    try {
+      const { count } = await remoteTips.refresh();
+      successHaptic();
+      toast.show(`З інтернету: ${tipsCount(count)}`);
+    } catch {
+      toast.show('Не вдалося завантажити. Перевірте інтернет', 'info');
+    }
+  };
+
+  const tipsStatus = remoteTips.busy
+    ? 'Завантажуємо…'
+    : remoteTips.status
+      ? `З інтернету: ${tipsCount(remoteTips.status.count)}, оновлено ${formatMoment(remoteTips.status.fetchedAt, today)}`
+      : 'З інтернету ще нічого не завантажено';
 
   const changeGoal = (delta: number) =>
     attempt(() =>
@@ -209,6 +230,7 @@ export function SettingsScreen() {
             />
           }
         />
+        {settings.remoteTips ? <ListRow icon="refresh" title="Оновити зараз" subtitle={tipsStatus} onPress={updateTips} /> : null}
       </ListGroup>
 
       <ListGroup header="Підключення" footer="Підключення годинника вже закладене в код і з’явиться в наступних оновленнях.">

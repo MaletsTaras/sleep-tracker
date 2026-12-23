@@ -54,8 +54,10 @@ export interface TipsProviderOptions {
 }
 
 /** Провайдер інтернет-стрічки; null, якщо в середовищі немає `fetch`. */
-export function createRemoteTipsProvider(remote: NonNullable<TipsProviderOptions['remote']>): TipsProvider | null {
-  const fetchImpl = remote.fetchImpl ?? (globalThis.fetch as unknown as FetchLike | undefined);
+export function createRemoteTipsProvider(remote: NonNullable<TipsProviderOptions['remote']>): RemoteTipsProvider | null {
+  // Обгортка потрібна, бо браузерний fetch не можна викликати як метод чужого об’єкта.
+  const system = globalThis.fetch as unknown as FetchLike | undefined;
+  const fetchImpl = remote.fetchImpl ?? (system ? ((url, init) => system(url, init)) as FetchLike : undefined);
   return fetchImpl ? new RemoteTipsProvider({ url: remote.url, store: remote.store, fetchImpl }) : null;
 }
 
