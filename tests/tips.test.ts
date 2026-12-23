@@ -12,6 +12,7 @@ const HOUR = 3_600_000;
 test('вбудований набір: унікальні id, коректні тексти', () => {
   const ids = new Set(LOCAL_TIPS.map((t) => t.id));
   assert.equal(ids.size, LOCAL_TIPS.length);
+  assert.equal(new Set(LOCAL_TIPS.map((t) => t.text)).size, LOCAL_TIPS.length, 'тексти не повторюються');
   assert.ok(LOCAL_TIPS.length >= 30);
   for (const tip of LOCAL_TIPS) {
     assert.ok(tip.text.length >= 40 && tip.text.length <= 220, `${tip.id}: довжина ${tip.text.length}`);
