@@ -554,7 +554,11 @@ export const PanResponder: any = {
         if (config.onMoveShouldSetPanResponderCapture?.(ev, gs)) {
           tracking.claimed?.terminate();
           grant(e);
-        } else if (!tracking.claimed && config.onMoveShouldSetPanResponder?.(ev, gs)) grant(e);
+        } else if (config.onMoveShouldSetPanResponder?.(ev, gs)) {
+          // Як у RN: батьківський блок може забрати жест у кнопки під пальцем (вона за замовчуванням віддає).
+          tracking.claimed?.terminate();
+          grant(e);
+        }
         if (!granted) return;
       }
       config.onPanResponderMove?.(mk(e, tracking.target), gs);
