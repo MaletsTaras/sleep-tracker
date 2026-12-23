@@ -97,7 +97,7 @@ export const lightColors: Palette = {
   chartBar: '#5856D6',
   chartBarDim: '#5856D62E',
   chartGrid: '#ECECF0',
-  heat: ['#FF3B30', '#1E8E4E', '#34C759', '#8EE3C8', '#FF9500'],
+  heat: ['#FF3B30', '#FF9500', '#FFCC00', '#34C759', '#007AFF'],
   chartGoal: '#0000008C',
 
   positive: '#1F7A3A',
@@ -151,7 +151,7 @@ export const darkColors: Palette = {
   chartBar: '#7E7CF6',
   chartBarDim: '#7E7CF640',
   chartGrid: '#2C2C2E',
-  heat: ['#FF453A', '#2FA45F', '#30D158', '#6FE3C7', '#FF9F0A'],
+  heat: ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#0A84FF'],
   chartGoal: '#FFFFFF99',
 
   positive: '#30D158',

@@ -79,7 +79,7 @@ const setWheel = (page, label, value, itemHeight = 44) => page.evaluate(({ label
   t = await sheetText(page);
   check('колесо змінює час «ліг»', okH && okM && /07:15/.test(t));
   check('однакові часи: показано помилку', /збігається/.test(t));
-  const disabled = await page.evaluate(() => { const b = [...document.querySelectorAll('[role=button]')].find((e) => /Зберегти|Оновити/.test(e.textContent || '')); return !!b && (b.getAttribute('aria-disabled') === 'true' || b.hasAttribute('disabled')); });
+  const disabled = await page.evaluate(() => { const b = [...document.querySelectorAll('[role=button]')].find((e) => /Зберегти|Оновити запис/.test(e.textContent || '')); return !!b && (b.getAttribute('aria-disabled') === 'true' || b.hasAttribute('disabled')); });
   check('кнопку збереження заблоковано', disabled);
   await shot(page, 'e3-problem');
 

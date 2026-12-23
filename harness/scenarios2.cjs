@@ -15,31 +15,47 @@ const tab = async (page, label) => (await page.$(`[role=tablist]:last-of-type [r
   const info = await page.evaluate(() => {
     const box = document.querySelector('[aria-label^="Рік у крапках"]');
     if (!box) return null;
-    box.scrollIntoView({ block: 'center' });
-    const svg = [...box.querySelectorAll('svg')].find((s) => s.getBoundingClientRect().width > 150);
-    const r = svg.getBoundingClientRect();
-    return { label: box.getAttribute('aria-label'), x: r.x, y: r.y, w: r.width, h: r.height, paths: svg.querySelectorAll('path').length };
+    const canvases = [...box.querySelectorAll('svg')].filter((s) => s.getBoundingClientRect().width > 50);
+    canvases[0].scrollIntoView({ block: 'start' });
+    const r = canvases[0].getBoundingClientRect();
+    const height = canvases.reduce((sum, c) => sum + c.getBoundingClientRect().height, 0);
+    const paths = canvases.map((c) => c.querySelectorAll('path').length);
+    return { label: box.getAttribute('aria-label'), x: r.x, y: r.y, w: r.width, height, canvases: canvases.length, paths: Math.max(...paths) };
   });
   check('блок «Рік у крапках» присутній у річному режимі', !!info, info ? info.label.slice(0, 80) : '');
   if (info) {
     await page.waitForTimeout(500);
     await shot(page, '06-year-heatmap');
-    const pitch = info.w / 53;
-    check('сітка має висоту 7 клітинок', Math.abs(info.h - pitch * 7) < 1.5, `h=${info.h.toFixed(1)} pitch=${pitch.toFixed(2)}`);
-    check('контури груп зібрані в кілька path', info.paths >= 3 && info.paths <= 8, `path=${info.paths}`);
-    // дотик до клітинки: стовпець 30, рядок 2 → середа, 29 липня
-    await page.mouse.move(info.x + 30.5 * pitch, info.y + 2.5 * pitch);
+    // сім стовпців (дні), тижні — рядками вниз
+    const gap = 3;
+    const pitch = (info.w + gap) / 7;
+    check('сітка: 7 стовпців і 53–54 рядки-тижні', Math.abs(info.height / pitch - 53) < 1.5, `ширина ${info.w}, висота ${info.height}, крок ${pitch}`);
+    check('контури груп зібрані в кілька path на полотно', info.canvases >= 5 && info.paths <= 7, `полотен ${info.canvases}, path ≤ ${info.paths}`);
+    // дотик: тиждень 3 (19–25 січня 2026), день 3 — середа 21 січня… визначаємо дату з виноски
+    const tapCell = async (week, day) => {
+      await page.mouse.click(info.x + day * pitch + 8, info.y + week * pitch + 8);
+      await page.waitForTimeout(300);
+      return page.evaluate(() => document.body.innerText);
+    };
+    let text = await tapCell(3, 2);
+    check('дотик показує дату й тривалість', /ср, 21 січ\.\s*\n[^\n]*(год|хв|запис)/.test(text), (text.match(/ср, 21 січ\.\s*\n[^\n]*/) || ['—'])[0].replace('\n', ' · '));
+    text = await tapCell(5, 6);
+    check('інший квадратик — інша ніч', /нд, 8 лют\./.test(text) && !/ср, 21 січ\./.test(text));
+    await shot(page, '07-year-heatmap-selected');
+    // проведення пальцем не вибирає ніч і не забирає прокрутку в сторінки
+    await page.mouse.move(info.x + pitch, info.y + 8 * pitch);
     await page.mouse.down();
-    await page.waitForTimeout(250);
-    let text = await page.evaluate(() => document.body.innerText);
-    check('дотик показує дату й тривалість', /ср, 29 лип\. · /.test(text), (text.match(/ср, 29 лип\.[^\n]*/) || ['—'])[0]);
-    // проведення пальцем на 3 клітинки праворуч → 1 серпня? (+3 стовпці = +21 день → 19 серпня)
-    for (let i = 1; i <= 6; i += 1) { await page.mouse.move(info.x + (30.5 + i * 0.5) * pitch, info.y + 2.5 * pitch); await page.waitForTimeout(40); }
+    for (let i = 1; i <= 6; i += 1) await page.mouse.move(info.x + pitch, info.y + 8 * pitch - i * 30);
+    await page.mouse.move(info.x + 300, info.y + 2);
     await page.mouse.up();
     await page.waitForTimeout(300);
     text = await page.evaluate(() => document.body.innerText);
-    check('проведення пальцем змінює вибрану ніч', /ср, 19 серп\. · /.test(text), (text.match(/ср, \d+ [а-я]+\. ·[^\n]*/) || ['—'])[0]);
-    await shot(page, '07-year-heatmap-selected');
+    check('проведення пальцем не змінює вибрану ніч', /нд, 8 лют\./.test(text));
+    const order = await page.evaluate(() => {
+      const all = document.body.innerText;
+      return { heat: all.indexOf('Рік у крапках'), totals: all.indexOf('Підсумки') };
+    });
+    check('«Рік у крапках» стоїть унизу, після «Підсумків»', order.totals >= 0 && order.heat > order.totals);
     // перемикач джерела: годинник
     await page.locator('[role=tab]', { hasText: 'Годинник' }).first().click();
     await page.waitForTimeout(900);

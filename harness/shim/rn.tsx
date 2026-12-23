@@ -492,12 +492,14 @@ export const Pressable: any = forwardRef((props: any, ref: any) => {
         (e.nativeEvent as any).__claimed = true;
         props.onPressIn?.({ nativeEvent: {} });
       }}
-      onPointerUp={() => {
+      onPointerUp={(e) => {
         if (!down.current) return;
         down.current = false;
         if (claimedBy === self.current) claimedBy = null;
-        props.onPressOut?.({ nativeEvent: {} });
-        props.onPress?.({ nativeEvent: {} });
+        const box = el.current.getBoundingClientRect();
+        const nativeEvent = { locationX: e.clientX - box.left, locationY: e.clientY - box.top };
+        props.onPressOut?.({ nativeEvent });
+        props.onPress?.({ nativeEvent });
       }}
       onPointerLeave={() => self.current.terminate()}
       onPointerCancel={() => self.current.terminate()}

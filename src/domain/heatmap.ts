@@ -29,9 +29,9 @@ export function heatLevel(minutes: number): HeatLevel {
 
 export interface HeatCell {
   date: DateISO;
-  /** Стовпець (тиждень) і рядок (день тижня) у сітці. */
-  col: number;
-  row: number;
+  /** Номер тижня в сітці (0 — той, де 1 січня) і день тижня в ньому (0..6). */
+  week: number;
+  day: number;
   /** Хвилини сну або null, якщо запису немає (чи день ще не настав). */
   minutes: number | null;
   level: HeatLevel | null;
@@ -42,15 +42,15 @@ export interface HeatCell {
 export interface HeatMonth {
   /** 1..12. */
   month: number;
-  /** Стовпець, у якому стоїть перше число місяця. */
-  col: number;
+  /** Тиждень, у якому стоїть перше число місяця. */
+  week: number;
 }
 
 export interface Heatmap {
   year: number;
-  /** Скільки стовпців (тижнів) у сітці: 53 або 54. */
+  /** Скільки тижнів у сітці: 53 або 54. */
   weeks: number;
-  /** У якому рядку стоїть 1 січня (скільки клітинок першого стовпця порожні). */
+  /** Яким днем тижня є 1 січня (скільки клітинок першого тижня порожні). */
   lead: number;
   /** Усі дні року підряд. */
   cells: HeatCell[];
@@ -90,8 +90,8 @@ export function buildYearHeatmap(
     }
     cells.push({
       date,
-      col: Math.floor(offset / 7),
-      row: weekdayIndex(date, weekStartsOn),
+      week: Math.floor(offset / 7),
+      day: weekdayIndex(date, weekStartsOn),
       minutes: recorded === undefined ? null : recorded,
       level,
       future,
@@ -100,13 +100,13 @@ export function buildYearHeatmap(
 
   const months: HeatMonth[] = [];
   for (let month = 1; month <= 12; month += 1) {
-    const day = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`;
-    months.push({ month, col: Math.floor(diffDays(gridStart, day) / 7) });
+    const firstDay = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`;
+    months.push({ month, week: Math.floor(diffDays(gridStart, firstDay) / 7) });
   }
 
   return {
     year,
-    weeks: cells[cells.length - 1].col + 1,
+    weeks: cells[cells.length - 1].week + 1,
     lead: diffDays(gridStart, first),
     cells,
     months,
@@ -115,12 +115,11 @@ export function buildYearHeatmap(
   };
 }
 
-/** Клітинка в стовпці `col` і рядку `row`; null, якщо там порожньо (до 1 січня чи після 31 грудня). */
-export function cellAt(heatmap: Heatmap, col: number, row: number): HeatCell | null {
-  if (!Number.isInteger(col) || !Number.isInteger(row) || row < 0 || row > 6 || col < 0) return null;
-  return heatmap.cells[col * 7 + row - heatmap.lead] ?? null;
+/** Клітинка тижня `week` у день `day`; null, якщо там порожньо (до 1 січня чи після 31 грудня). */
+export function cellAt(heatmap: Heatmap, week: number, day: number): HeatCell | null {
+  if (!Number.isInteger(week) || !Number.isInteger(day) || day < 0 || day > 6 || week < 0) return null;
+  return heatmap.cells[week * 7 + day - heatmap.lead] ?? null;
 }
-
 /** Місяць, до якого належить клітинка (1..12). */
 export function cellMonth(cell: HeatCell): number {
   return monthOf(cell.date);

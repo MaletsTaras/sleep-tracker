@@ -234,15 +234,6 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
             </View>
           </Card>
 
-          {heatmap ? (
-            <>
-              <SectionTitle title="Рік у крапках" />
-              <Card padding={18}>
-                <YearHeatmap heatmap={heatmap} weekStartsOn={settings.weekStartsOn} />
-              </Card>
-            </>
-          ) : null}
-
           <SectionTitle title="Підсумки" />
           <View style={{ flexDirection: 'row' }}>
             <Tile
@@ -398,6 +389,15 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
                     </Text>
                   </View>
                 ))}
+              </Card>
+            </>
+          ) : null}
+
+          {heatmap ? (
+            <>
+              <SectionTitle title="Рік у крапках" />
+              <Card padding={18}>
+                <YearHeatmap heatmap={heatmap} weekStartsOn={settings.weekStartsOn} />
               </Card>
             </>
           ) : null}

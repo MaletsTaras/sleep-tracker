@@ -18,44 +18,44 @@ test('групи за тривалістю: межі 6, 7, 8 і 9 годин', (
   assert.equal(HEAT_LABELS.length, HEAT_LEVELS);
 });
 
-test('2025 рік, тиждень з понеділка: 1 січня — середа, 53 стовпці', () => {
+test('2025 рік, тиждень з понеділка: 1 січня — середа, 53 тижні', () => {
   const heat = buildYearHeatmap([], 2025, '2025-12-31', 1);
   assert.equal(heat.cells.length, 365);
   assert.equal(heat.weeks, 53);
   assert.equal(heat.lead, 2);
-  assert.deepEqual([heat.cells[0].col, heat.cells[0].row], [0, 2]);
-  assert.deepEqual([heat.cells[364].col, heat.cells[364].row], [52, 2]);
+  assert.deepEqual([heat.cells[0].week, heat.cells[0].day], [0, 2]);
+  assert.deepEqual([heat.cells[364].week, heat.cells[364].day], [52, 2]);
 });
 
-test('тиждень з неділі зсуває рядки: 1 січня 2025 стає рядком 3', () => {
+test('тиждень з неділі зсуває дні: 1 січня 2025 стає днем 3', () => {
   const heat = buildYearHeatmap([], 2025, '2025-12-31', 0);
   assert.equal(heat.lead, 3);
-  assert.deepEqual([heat.cells[0].col, heat.cells[0].row], [0, 3]);
+  assert.deepEqual([heat.cells[0].week, heat.cells[0].day], [0, 3]);
   assert.equal(heat.weeks, 53);
 });
 
-test('високосний рік, що починається з неділі, потребує 54 стовпці', () => {
+test('високосний рік, що починається з неділі, потребує 54 тижні', () => {
   const heat = buildYearHeatmap([], 2012, '2012-12-31', 1);
   assert.equal(heat.cells.length, 366);
   assert.equal(heat.weeks, 54);
-  assert.deepEqual([heat.cells[0].col, heat.cells[0].row], [0, 6]);
-  // 31 грудня 2012 — понеділок: перший рядок останнього, 54-го, стовпця.
-  assert.deepEqual([heat.cells[365].col, heat.cells[365].row], [53, 0]);
+  assert.deepEqual([heat.cells[0].week, heat.cells[0].day], [0, 6]);
+  // 31 грудня 2012 — понеділок: перший день останнього, 54-го, тижня.
+  assert.deepEqual([heat.cells[365].week, heat.cells[365].day], [53, 0]);
 });
 
-test('кожен день стоїть у своєму рядку й стовпці без накладань', () => {
+test('кожен день стоїть у своєму тижні й дні без накладань', () => {
   for (const weekStartsOn of [0, 1] as const) {
     for (const year of [2023, 2024, 2025, 2026]) {
       const heat = buildYearHeatmap([], year, `${year}-12-31`, weekStartsOn);
       const seen = new Set<string>();
       for (const cell of heat.cells) {
-        assert.equal(cell.row, weekdayIndex(cell.date, weekStartsOn));
-        assert.ok(cell.row >= 0 && cell.row <= 6);
-        assert.ok(cell.col >= 0 && cell.col < heat.weeks);
-        const key = `${cell.col}:${cell.row}`;
+        assert.equal(cell.day, weekdayIndex(cell.date, weekStartsOn));
+        assert.ok(cell.day >= 0 && cell.day <= 6);
+        assert.ok(cell.week >= 0 && cell.week < heat.weeks);
+        const key = `${cell.week}:${cell.day}`;
         assert.ok(!seen.has(key), `накладання ${key}`);
         seen.add(key);
-        assert.equal(cellAt(heat, cell.col, cell.row)?.date, cell.date);
+        assert.equal(cellAt(heat, cell.week, cell.day)?.date, cell.date);
       }
     }
   }
@@ -74,16 +74,16 @@ test('порожні клітинки до 1 січня й після 31 гру�
   assert.equal(cellAt(heat, 1.5, 0), null);
 });
 
-test('місяці: перша клітинка кожного місяця лежить у позначеному стовпці', () => {
+test('місяці: перша клітинка кожного місяця лежить у позначеному тижні', () => {
   const heat = buildYearHeatmap([], 2026, '2026-12-31', 1);
   assert.equal(heat.months.length, 12);
-  assert.equal(heat.months[0].col, 0);
+  assert.equal(heat.months[0].week, 0);
   for (let i = 0; i < 12; i += 1) {
     const day = `2026-${String(i + 1).padStart(2, '0')}-01`;
     const cell = heat.cells.find((item) => item.date === day);
     assert.ok(cell);
-    assert.equal(heat.months[i].col, cell.col);
-    if (i > 0) assert.ok(heat.months[i].col > heat.months[i - 1].col, 'стовпці місяців зростають');
+    assert.equal(heat.months[i].week, cell.week);
+    if (i > 0) assert.ok(heat.months[i].week > heat.months[i - 1].week, 'тижні місяців зростають');
   }
 });
 
@@ -133,6 +133,6 @@ test('позиція за датою збігається з математик�
   const heat = buildYearHeatmap([], 2026, '2026-12-31', 1);
   const gridStart = '2025-12-29'; // понеділок тижня, у якому 1 січня 2026
   for (const cell of heat.cells) {
-    assert.equal(cell.col * 7 + cell.row, diffDays(gridStart, cell.date));
+    assert.equal(cell.week * 7 + cell.day, diffDays(gridStart, cell.date));
   }
 });
