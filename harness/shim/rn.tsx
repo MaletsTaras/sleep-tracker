@@ -646,4 +646,9 @@ export const Dimensions: any = { get: () => ({ width: window.innerWidth, height:
 
 export const Linking = {
   openSettings: async () => { (globalThis as any).__openedSettings = true; },
+  getInitialURL: async (): Promise<string | null> => (globalThis as any).__initialURL ?? null,
+  addEventListener: (_type: 'url', listener: (event: { url: string }) => void) => {
+    (globalThis as any).__openURL = (url: string) => listener({ url });
+    return { remove: () => undefined };
+  },
 };

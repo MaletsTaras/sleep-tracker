@@ -57,7 +57,8 @@
 | `src/data/` | `repository` (інтерфейс), `sqliteRepository`, `memoryRepository`, `migrations`, `sqlExecutor`, `openDatabase` (єдине місце, що знає про `expo-sqlite`) |
 | `src/integrations/` | `types` (інтерфейс `SleepSource`), `sync`, `registry`, `healthConnect` (заготовка) |
 | `src/tips/` | `localTips` (вбудовані), `remote` (інтернет-стрічка з кешем), `provider` (запасні варіанти), `rotation` (зміна кожні 2 години) |
-| `src/state/` | `AppContext`, `selectors`, `chartData`, `useTip`, `useToday` |
+| `src/state/` | `AppContext`, `selectors`, `chartData`, `useTip`, `useToday`, `useWidgets` |
+| `src/widgets/` | Віджети Android (`react-native-android-widget`): `model` (що показати), `views` (вигляд), `render`, `data`, `taskHandler` (оновлення без відкритого застосунку), `strings` (усі тексти) |
 | `src/theme/` | `colors`, `typography`, `layout`, `ThemeProvider` |
 | `src/ui/` | Компоненти в стилі iOS; `ui/charts` — графіки на SVG, теплокарти «Рік у крапках» (`YearHeatmap`) і «Місяць у крапках» (`MonthHeatmap`); рух: `motion` (пружини, «Зменшити рух»), `Pager` (горизонтальний листок), `tabGeometry` (геометрія лінзи), `Tap`, `Reveal`, `CrossFade`, `useGrow`, `useTween` |
 | `src/screens/` | Екрани й аркуш запису |
@@ -177,6 +178,12 @@
 
 ---
 
+## Віджети
+
+Три віджети описано в `app.json` (плагін `react-native-android-widget`: назви, розміри, шрифти), а імена мають збігатися з `WIDGET_NAMES` у `widgets/model.ts`. Дані віджет отримує двома шляхами: поки застосунок відкритий, `useWidgets` оновлює їх після кожної зміни; коли закритий, Android раз на 30 хвилин (порада — раз на 2 години) запускає `taskHandler`, який читає базу. Кнопка «Записати» відкриває `sleeptracker://add`. Зміна віджетів потребує нової збірки APK. Прев'ю в браузері: `bash harness/build.sh`, далі `harness/dist/widgets.html` — це наближення, а не вигляд на телефоні.
+
+---
+
 ## Як додати…
 
 **Нову статистику.** Додайте поле в `PeriodStats` і порахуйте його в `computeStats` (`domain/stats.ts`), напишіть тест у `tests/stats.test.ts`, виведіть плиткою `Tile`/`Metric` на `StatsScreen.tsx`.
@@ -197,7 +204,7 @@
 
 | Команда | Що перевіряє |
 |---|---|
-| `npm test` | 163 автотести: часи сну, оцінка засинання, нагадування, дати, формати й відмінювання, статистика, серії, графічні розрахунки, теплокарта року, геометрія вкладок, барабани по колу, копії, репозиторій на справжньому SQLite (міграції, цілісність пакетних операцій, заміна даних джерела), синхронізація джерел, ротація й завантаження порад |
+| `npm test` | 165 автотестів: часи сну, оцінка засинання, нагадування, дати, формати й відмінювання, статистика, серії, графічні розрахунки, теплокарта року, дані віджетів, геометрія вкладок, барабани по колу, копії, репозиторій на справжньому SQLite (міграції, цілісність пакетних операцій, заміна даних джерела), синхронізація джерел, ротація й завантаження порад |
 | `bash harness/build.sh` + `node harness/scenarios.cjs` | Сценарії в браузері: вкладки, аркуш, «Рік у крапках», поради, демо-дані; `scenarios3.cjs` — часи й засинання, `scenarios4.cjs` — нагадування, `scenarios5.cjs` — дотики (хрестик, дні тижня), `scenarios6.cjs` — барабани по колу, `scenarios7.cjs` — інтернет-поради, `scenarios8.cjs` — сітки «в крапках» за місяць і рік (потрібні Playwright і esbuild) |
 | `npm run typecheck` | Суворі типи TypeScript (`strict`) |
 | `npx expo-doctor` | Сумісність версій пакетів і налаштувань Expo |
