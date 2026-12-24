@@ -1,7 +1,7 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import { cyclicDistance, homeIndex, nearestIndex, wheelLength, wrapIndex } from '../domain/wheel';
+import { cyclicDistance, homeIndex, nearestIndex, snapOffsets, wheelLength, wrapIndex } from '../domain/wheel';
 import { fontFamilies } from '../theme/typography';
 import { selectionHaptic } from './haptics';
 import { Text } from './Text';
@@ -74,11 +74,10 @@ export function Wheel({ count, value, unit, side = 'left', label, pad, itemHeigh
   /** Куди барабан їде програмно (кнопки швидкого вибору, зміна дати); під час руху події прокрутки ігноруємо. */
   const travelTo = useRef<number | null>(null);
   const dragging = useRef(false);
-  /** Останнє положення прокрутки: за ним видно, чи барабан не зупинився між числами. */
-  const offset = useRef(shown.current * itemHeight);
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [active, setActive] = useState(value);
   const padY = (itemHeight * (rows - 1)) / 2;
+  const offsets = useMemo(() => snapOffsets(count, itemHeight), [count, itemHeight]);
 
   const jumpTo = (index: number, animated: boolean) => ref.current?.scrollTo({ y: index * itemHeight, animated });
 
@@ -87,13 +86,6 @@ export function Wheel({ count, value, unit, side = 'left', label, pad, itemHeigh
     clearTimeout(settle.current);
     settle.current = setTimeout(() => {
       if (dragging.current || travelTo.current !== null) return;
-      // Системне «доведення» на Android інколи лишає барабан між двома числами — довертаємо самі.
-      const nearest = Math.round(offset.current / itemHeight);
-      if (Math.abs(offset.current - nearest * itemHeight) > 1) {
-        offset.current = nearest * itemHeight;
-        jumpTo(nearest, true);
-        return;
-      }
       const home = homeIndex(wrapIndex(shown.current, count), count);
       if (home === shown.current) return;
       shown.current = home;
@@ -120,7 +112,6 @@ export function Wheel({ count, value, unit, side = 'left', label, pad, itemHeigh
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!ready.current) return;
-    offset.current = event.nativeEvent.contentOffset.y;
     const index = Math.min(wheelLength(count) - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.y / itemHeight)));
     if (travelTo.current !== null) {
       if (index === travelTo.current) travelTo.current = null;
@@ -155,8 +146,7 @@ export function Wheel({ count, value, unit, side = 'left', label, pad, itemHeigh
         overScrollMode="never"
         bounces={false}
         decelerationRate="fast"
-        snapToInterval={itemHeight}
-        snapToAlignment="start"
+        snapToOffsets={offsets}
         scrollEventThrottle={16}
         onScroll={onScroll}
         onScrollBeginDrag={() => {

@@ -41,3 +41,14 @@ export function cyclicDistance(a: number, b: number, count: number): number {
   const forward = wrapIndex(a - b, count);
   return Math.min(forward, count - forward);
 }
+
+/**
+ * Позиції, до яких прилипає барабан: окрема для кожного рядка.
+ *
+ * Саме списком, а не кроком (`snapToInterval`): Android обрізає крок до цілих пікселів
+ * (115,5 → 115), і похибка накопичується з кожним рядком — далеко від початку списку барабан
+ * зупинявся б між числами. Позиція, обрізана окремо, хибить менш ніж на піксель.
+ */
+export function snapOffsets(count: number, itemHeight: number): number[] {
+  return Array.from({ length: wheelLength(count) }, (_, index) => index * itemHeight);
+}

@@ -444,6 +444,24 @@ export const ScrollView: any = forwardRef((props: any, ref: any) => {
     return () => ro.disconnect();
   }, [!!props.onContentSizeChange]);
   const h = !!props.horizontal;
+  // Прив’язка, як на Android: позиції рахуються в цілих пікселях (значення відкидають дробову частину).
+  const snapTimer = useRef<any>(undefined);
+  const snap = () => {
+    const { snapToOffsets, snapToInterval } = props;
+    if (!snapToOffsets && !snapToInterval) return;
+    clearTimeout(snapTimer.current);
+    snapTimer.current = setTimeout(() => {
+      const n = el.current;
+      if (!n) return;
+      const density = (window as any).__density ?? 1;
+      const at = n.scrollTop * density;
+      const step = Math.trunc(snapToInterval * density);
+      const target = snapToOffsets
+        ? snapToOffsets.map((o: number) => Math.trunc(o * density)).reduce((a: number, b: number) => (Math.abs(b - at) < Math.abs(a - at) ? b : a))
+        : Math.round(at / step) * step;
+      if (Math.abs(target / density - n.scrollTop) > 1) n.scrollTo({ top: target / density, behavior: 'instant' });
+    }, 100);
+  };
   return (
     <div
       ref={el}
@@ -451,6 +469,7 @@ export const ScrollView: any = forwardRef((props: any, ref: any) => {
       {...domProps(props)}
       onScroll={() => {
         const n = el.current;
+        snap();
         props.onScroll?.({ nativeEvent: { contentOffset: { x: n.scrollLeft, y: n.scrollTop }, contentSize: { width: n.scrollWidth, height: n.scrollHeight }, layoutMeasurement: { width: n.clientWidth, height: n.clientHeight } } });
       }}
       style={{ ...BASE, flexDirection: h ? 'row' : 'column', overflowX: h ? 'auto' : 'hidden', overflowY: h ? 'hidden' : 'auto', scrollbarWidth: 'none', flexGrow: 1, flexShrink: 1, ...toCss(props.style) }}

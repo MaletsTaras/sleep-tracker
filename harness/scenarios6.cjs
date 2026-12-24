@@ -76,16 +76,32 @@ const spinTo = async (page, label, target, count) => {
   await shot(page, 'w2-duration');
 
   // попередження веб-оболонки про padding з’являється і без барабанів (перемикання режиму форми)
-  // барабан, залишений між двома числами, сам довертається до числа
-  await page.evaluate(() => {
-    const scroller = document.querySelector('[aria-label="Хвилини"] [data-scroll=y]');
-    scroller.style.scrollSnapType = 'none';
-    scroller.scrollTop += 22;
-    scroller.dispatchEvent(new Event('scroll', { bubbles: true }));
-  });
-  await page.waitForTimeout(900);
-  const rest = await page.evaluate(() => document.querySelector('[aria-label="Хвилини"] [data-scroll=y]').scrollTop % 44);
-  check('барабан не лишається між числами', Math.abs(rest) <= 1 || Math.abs(rest) >= 43, `залишок ${rest}`);
+  // Екран із «нерівною» щільністю пікселів: відпущений будь-де барабан стає рівно на число
+  // й не стрибає туди-сюди (на кроці прив’язки Android тут відкидає пів пікселя з кожного рядка).
+  await page.evaluate(() => { window.__density = 2.625; });
+  for (const label of ['Години', 'Хвилини']) {
+    const rests = [];
+    let jumps = 0;
+    for (const shift of [ITEM * 3 + 10, -(ITEM * 2 + 15), ITEM + 30]) {
+      const moves = await page.evaluate(async ({ label, shift }) => {
+        const scroller = document.querySelector(`[aria-label="${label}"] [data-scroll=y]`);
+        scroller.scrollTop += shift;
+        let previous = scroller.scrollTop;
+        let count = 0;
+        for (let i = 0; i < 60; i += 1) {
+          await new Promise((done) => setTimeout(done, 20));
+          if (Math.abs(scroller.scrollTop - previous) > 1) count += 1;
+          previous = scroller.scrollTop;
+        }
+        return { count, rest: scroller.scrollTop - Math.round(scroller.scrollTop / 44) * 44 };
+      }, { label, shift });
+      rests.push(moves.rest);
+      jumps = Math.max(jumps, moves.count);
+    }
+    check(`${label}: після відпускання стоїть рівно на числі`, rests.every((r) => Math.abs(r) <= 1.5), `відхилення ${rests.join(', ')}`);
+    // не більше двох рухів: прилипання і непомітне повернення в середнє коло
+    check(`${label}: без стрибків туди-сюди`, jumps <= 2, `рухів ${jumps}`);
+  }
 
   const errors = logs.filter((l) => /error/i.test(l) && !/shorthand/.test(l));
   check('без помилок у консолі', errors.length === 0, errors.slice(0, 3).join(' | '));

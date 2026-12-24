@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { cyclicDistance, homeIndex, nearestIndex, sideCycles, wheelLength, wrapIndex } from '../src/domain/wheel';
+import { cyclicDistance, homeIndex, nearestIndex, sideCycles, snapOffsets, wheelLength, wrapIndex } from '../src/domain/wheel';
 
 test('значення йдуть по колу', () => {
   assert.equal(wrapIndex(24, 24), 0);
@@ -33,4 +33,18 @@ test('відстань рахується по колу', () => {
   assert.equal(cyclicDistance(0, 23, 24), 1);
   assert.equal(cyclicDistance(58, 1, 60), 3);
   assert.equal(cyclicDistance(5, 5 + 24 * 3, 24), 0);
+});
+
+test('позиції прилипання не накопичують похибку від цілих пікселів', () => {
+  for (const density of [1.5, 2, 2.625, 2.75, 2.8125, 3.5]) {
+    for (const itemHeight of [38, 44]) {
+      for (const count of [24, 60]) {
+        snapOffsets(count, itemHeight).forEach((offset, row) => {
+          // Android відкидає дробову частину позиції, а рядки лежать на округлених пікселях.
+          const error = Math.abs(Math.trunc(offset * density) - Math.round(row * itemHeight * density));
+          assert.ok(error <= 1, `щільність ${density}, рядок ${row}: ${error} px`);
+        });
+      }
+    }
+  }
 });
