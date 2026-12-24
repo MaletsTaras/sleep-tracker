@@ -362,7 +362,14 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
                   <Text variant="footnote" color="secondaryLabel">
                     {dayReadout ? dayReadout.title : 'Середня тривалість сну'}
                   </Text>
-                  <Text variant="title3">{dayReadout ? dayReadout.value : 'Торкніться дня'}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                    <Text variant="title3">{dayReadout ? dayReadout.value : formatDuration(stats.averageMinutes ?? 0)}</Text>
+                    {dayReadout ? null : (
+                      <Text variant="footnote" color="secondaryLabel" style={{ marginLeft: 12 }}>
+                        оберіть день
+                      </Text>
+                    )}
+                  </View>
                 </View>
                 <BarChart
                   data={weekdays}

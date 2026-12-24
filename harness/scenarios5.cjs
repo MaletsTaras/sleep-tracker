@@ -53,7 +53,7 @@ async function wobblyTap(page, locator, dx, dy) {
     if (period === 'Місяць') await shot(page, 'h-weekday');
     await bar.click();
     await page.waitForTimeout(300);
-    check(`дні тижня, ${period.toLowerCase()}: повторний тап знімає вибір`, /Торкніться дня/.test(await page.evaluate(() => document.body.innerText)));
+    check(`дні тижня, ${period.toLowerCase()}: повторний тап знімає вибір`, /оберіть день/.test(await page.evaluate(() => document.body.innerText)));
   }
 
   const real = logs.filter((l) => !/ERR_FILE_NOT_FOUND/.test(l));

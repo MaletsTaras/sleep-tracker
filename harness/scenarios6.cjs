@@ -76,6 +76,17 @@ const spinTo = async (page, label, target, count) => {
   await shot(page, 'w2-duration');
 
   // попередження веб-оболонки про padding з’являється і без барабанів (перемикання режиму форми)
+  // барабан, залишений між двома числами, сам довертається до числа
+  await page.evaluate(() => {
+    const scroller = document.querySelector('[aria-label="Хвилини"] [data-scroll=y]');
+    scroller.style.scrollSnapType = 'none';
+    scroller.scrollTop += 22;
+    scroller.dispatchEvent(new Event('scroll', { bubbles: true }));
+  });
+  await page.waitForTimeout(900);
+  const rest = await page.evaluate(() => document.querySelector('[aria-label="Хвилини"] [data-scroll=y]').scrollTop % 44);
+  check('барабан не лишається між числами', Math.abs(rest) <= 1 || Math.abs(rest) >= 43, `залишок ${rest}`);
+
   const errors = logs.filter((l) => /error/i.test(l) && !/shorthand/.test(l));
   check('без помилок у консолі', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();

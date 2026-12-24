@@ -27,6 +27,7 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
   const reduceMotion = useReduceMotion();
   const [mounted, setMounted] = useState(visible);
   const [sheetHeight, setSheetHeight] = useState(0);
+  const [, setArrivals] = useState(0);
   const slide = useRef(new Animated.Value(windowHeight)).current;
 
   // Обробники жесту живуть довго, тож свіжі значення беруть звідси.
@@ -61,7 +62,8 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
         setMounted(true);
         return;
       }
-      glide(0);
+      // Анімація йде на рідному потоці; перемальовуємо аркуш наприкінці, щоб і дотики знали, де він тепер стоїть.
+      glide(0, () => setArrivals((count) => count + 1));
     } else if (mounted) {
       glide(windowHeight, () => setMounted(false));
     }
@@ -159,7 +161,12 @@ function SheetBody({ title, onClose, dragHandlers, children }: SheetBodyProps) {
             {title}
           </Text>
         </View>
+        {/*
+          Закриваємо вже на дотик (onPressIn), а не на відпускання: на телефоні перше натискання після виїзду аркуша
+          «відпадало», бо Android перевіряв відпускання за старим положенням кнопки. onPress лишається для TalkBack.
+        */}
         <Tap
+          onPressIn={onClose}
           onPress={onClose}
           hitSlop={10}
           accessibilityLabel="Закрити"
