@@ -1,143 +1,131 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import { Animated, Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { MONTHS_TINY, WEEKDAYS_SHORT, formatDayMedium, formatDuration, plural } from '../../domain/format';
-import { HEAT_LABELS, HEAT_LEVELS, cellAt, type HeatCell, type Heatmap } from '../../domain/heatmap';
+import { MONTHS_TINY, formatDayMedium, plural } from '../../domain/format';
+import { HEAT_LABELS, HEAT_LEVELS, layoutHeatmap, type HeatLayout, type Heatmap, type PlacedCell } from '../../domain/heatmap';
 import type { WeekStart } from '../../domain/types';
 import { useTheme } from '../../theme/ThemeProvider';
 import { fontFamilies } from '../../theme/typography';
 import { selectionHaptic } from '../haptics';
 import { springs, useReduceMotion } from '../motion';
+import { SegmentedControl, type SegmentOption } from '../SegmentedControl';
 import { Text } from '../Text';
 import { useGrow } from '../useGrow';
+import { HeatLegend, nightValue, Swatch, weekdayLabel } from './heatShared';
 
-/** Ширина колонки з підписами днів тижня. */
-const LABEL_W = 26;
-/** Висота смуги з назвами місяців над сіткою. */
-const MONTH_BAND = 16;
-/** Проміжок між крапками. */
-const GAP = 1.6;
-const MIN_DOT = 2;
-/** Підписуємо лише кожен другий рядок (як на GitHub): пн, ср, пт. */
-const LABELED_ROWS = [0, 2, 4] as const;
-/** Орієнтовна ширина однієї літери підпису місяця (шрифт 10) і мінімальний просвіт між підписами. */
-const MONTH_CHAR_W = 6.2;
-const MONTH_MIN_GAP = 3;
+/** Сторона квадратика однієї ночі. Менший варіант, якщо великий не сподобається, — 10. */
+const CELL = 22;
+const GAP = CELL >= 16 ? 3 : 2;
+const PITCH = CELL + GAP;
+const RADIUS = Math.round(CELL * 0.27);
+const GRID_W = 7 * PITCH - GAP;
+/** Колонка з назвами місяців ліворуч від сітки. */
+const MONTH_W = 30;
+/** Виноска з датою праворуч від сітки. */
+const CALLOUT_W = 112;
+const CALLOUT_H = 52;
+const CALLOUT_GAP = 10;
+/** Додатковий проміжок між місяцями в режимі «По місяцях». */
+const MONTH_GAP = 14;
+
+const MODE_OPTIONS: readonly SegmentOption<'solid' | 'months'>[] = [
+  { value: 'solid', label: 'Суцільно' },
+  { value: 'months', label: 'По місяцях' },
+];
+/**
+ * Рік сіткою дуже високий, а Android не малює надто великі картинки,
+ * тому її зібрано з кількох полотен по стільки тижнів.
+ */
+const WEEKS_PER_CANVAS = 9;
 
 export interface YearHeatmapProps {
   heatmap: Heatmap;
   weekStartsOn: WeekStart;
+  /** Кожен місяць починається з нового рядка. */
+  byMonth: boolean;
+  onByMonthChange: (byMonth: boolean) => void;
 }
 
-interface DotPaths {
+interface Canvas {
+  top: number;
+  height: number;
   levels: string[];
   empty: string;
   future: string;
 }
 
-function circle(cx: number, cy: number, r: number): string {
-  const d = r * 2;
-  return `M${(cx - r).toFixed(2)} ${cy.toFixed(2)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${d.toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-d).toFixed(2)} 0z`;
+function roundedSquare(x: number, y: number): string {
+  const side = CELL - RADIUS * 2;
+  const arc = (dx: number, dy: number) => `a${RADIUS} ${RADIUS} 0 0 1 ${dx} ${dy}`;
+  return `M${x + RADIUS} ${y}h${side}${arc(RADIUS, RADIUS)}v${side}${arc(-RADIUS, RADIUS)}h${-side}${arc(-RADIUS, -RADIUS)}v${-side}${arc(RADIUS, -RADIUS)}z`;
 }
 
-/** Усі крапки одного кольору зібрано в один контур: сотні елементів малюються як кілька. */
-function buildPaths(heatmap: Heatmap, pitch: number, dot: number): DotPaths {
-  const levels: string[] = Array.from({ length: HEAT_LEVELS }, () => '');
-  let empty = '';
-  let future = '';
-  if (pitch <= 0) return { levels, empty, future };
-  const radius = dot / 2;
-  for (const cell of heatmap.cells) {
-    const shape = circle((cell.col + 0.5) * pitch, (cell.row + 0.5) * pitch, radius);
-    if (cell.future) future += shape;
-    else if (cell.level === null) empty += shape;
-    else levels[cell.level] += shape;
+/** Квадратики одного кольору в межах полотна зібрано в один контур: сотні елементів малюються як кілька. */
+function buildCanvases(layout: HeatLayout, lineTop: readonly number[], gridHeight: number): Canvas[] {
+  const canvases: Canvas[] = [];
+  for (let start = 0; start < lineTop.length; start += WEEKS_PER_CANVAS) {
+    const top = lineTop[start];
+    const bottom = lineTop[start + WEEKS_PER_CANVAS] ?? gridHeight;
+    canvases.push({ top, height: bottom - top, levels: Array.from({ length: HEAT_LEVELS }, () => ''), empty: '', future: '' });
   }
-  return { levels, empty, future };
-}
-
-/** Позначка під рядком списку-легенди й біля вибраної ночі. */
-function Dot({ color, size = 9 }: { color: string; size?: number }) {
-  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+  for (const { cell, line } of layout.cells) {
+    const canvas = canvases[Math.floor(line / WEEKS_PER_CANVAS)];
+    const shape = roundedSquare(cell.day * PITCH, lineTop[line] - canvas.top);
+    if (cell.future) canvas.future += shape;
+    else if (cell.level === null) canvas.empty += shape;
+    else canvas.levels[cell.level] += shape;
+  }
+  return canvases;
 }
 
 /**
- * «Рік у крапках»: кожна ніч року — одна крапка. Рядки — дні тижня, стовпці — тижні, колір — тривалість сну.
- * Торкніться крапки (або проведіть пальцем по сітці), щоб побачити дату й тривалість.
+ * «Рік у крапках»: кожна ніч року — квадратик, колір — тривалість сну.
+ * Рядок — тиждень (дні зліва направо), тижні йдуть униз і гортаються разом зі сторінкою.
+ * Торкніться квадратика, щоб побачити дату й тривалість.
  */
-export function YearHeatmap({ heatmap, weekStartsOn }: YearHeatmapProps) {
+export function YearHeatmap({ heatmap, weekStartsOn, byMonth, onByMonthChange }: YearHeatmapProps) {
   const { colors } = useTheme();
   const grow = useGrow(80);
-  const [gridWidth, setGridWidth] = useState(0);
-  const [selected, setSelected] = useState<HeatCell | null>(null);
-
-  const pitch = gridWidth > 0 ? gridWidth / heatmap.weeks : 0;
-  const dot = Math.max(MIN_DOT, pitch - GAP);
-  const gridHeight = pitch * 7;
-  const ringSize = Math.max(10, dot + 5);
+  const [width, setWidth] = useState(0);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   // Нові дані (інший рік чи джерело) — починаємо без вибраної ночі.
-  useEffect(() => setSelected(null), [heatmap]);
+  useEffect(() => setSelectedDate(null), [heatmap]);
 
-  const paths = useMemo(() => buildPaths(heatmap, pitch, dot), [heatmap, pitch, dot]);
-  // На вузьких екранах підписи місяців не вміщуються поруч: той, що наліз би на попередній, пропускаємо.
-  const monthLabels = useMemo(() => {
-    const shown: { month: number; col: number }[] = [];
-    let freeFrom = -Infinity;
-    for (const item of heatmap.months) {
-      const left = item.col * pitch;
-      if (left < freeFrom) continue;
-      shown.push(item);
-      freeFrom = left + MONTHS_TINY[item.month - 1].length * MONTH_CHAR_W + MONTH_MIN_GAP;
+  const layout = useMemo(() => layoutHeatmap(heatmap, byMonth), [heatmap, byMonth]);
+  const lineTop = useMemo(() => layout.lineBlocks.map((block, line) => line * PITCH + block * MONTH_GAP), [layout]);
+  const gridHeight = lineTop[lineTop.length - 1] + CELL;
+  const canvases = useMemo(() => buildCanvases(layout, lineTop, gridHeight), [layout, lineTop, gridHeight]);
+  const places = useMemo(() => {
+    const byPosition = new Map<number, PlacedCell>();
+    const byDate = new Map<string, PlacedCell>();
+    for (const placed of layout.cells) {
+      byPosition.set(placed.line * 7 + placed.cell.day, placed);
+      byDate.set(placed.cell.date, placed);
     }
-    return shown;
-  }, [heatmap, pitch]);
-  const lift = useMemo(() => grow.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }), [grow]);
+    return { byPosition, byDate };
+  }, [layout]);
+  const selected = selectedDate ? (places.byDate.get(selectedDate) ?? null) : null;
+  // Сітка стоїть по центру, але лишає місце для виноски праворуч.
+  const gridLeft = Math.max(MONTH_W, Math.min((width - GRID_W) / 2, width - GRID_W - CALLOUT_GAP - CALLOUT_W));
 
-  // Обробники жесту живуть довго, тож свіжі значення беруть звідси.
-  const live = useRef({ heatmap, pitch, selected: null as HeatCell | null });
-  live.current.heatmap = heatmap;
-  live.current.pitch = pitch;
-  live.current.selected = selected;
+  const pick = (event: GestureResponderEvent) => {
+    const { locationX, locationY } = event.nativeEvent;
+    const line = lineTop.findIndex((top) => locationY >= top && locationY < top + PITCH);
+    const placed = line < 0 ? undefined : places.byPosition.get(line * 7 + Math.min(6, Math.floor(locationX / PITCH)));
+    if (placed) selectionHaptic();
+    setSelectedDate(placed?.cell.date ?? null);
+  };
 
-  const responder = useMemo(() => {
-    const pick = (event: GestureResponderEvent) => {
-      const { heatmap: current, pitch: step } = live.current;
-      if (step <= 0) return;
-      const { locationX, locationY } = event.nativeEvent;
-      const cell = cellAt(current, Math.floor(locationX / step), Math.floor(locationY / step));
-      if (!cell || live.current.selected?.date === cell.date) return;
-      live.current.selected = cell;
-      selectionHaptic();
-      setSelected(cell);
-    };
-    return PanResponder.create({
-      // Сітка забирає жест одразу: проведення пальцем по крапках не гортає сторінку.
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (event) => pick(event),
-      onPanResponderMove: (event) => pick(event),
-    });
-  }, []);
-
-  const weekdayLabel = (row: number) => WEEKDAYS_SHORT[(row + (weekStartsOn === 0 ? 6 : 0)) % 7];
-
-  const readout = (() => {
-    if (!selected) return 'Торкніться крапки, щоб побачити ніч';
-    const value =
-      selected.minutes !== null ? formatDuration(selected.minutes) : selected.future ? 'ще не настав' : 'немає запису';
-    return `${formatDayMedium(selected.date)} · ${value}`;
-  })();
-  const readoutColor =
-    selected && selected.level !== null ? colors.heat[selected.level] : selected ? colors.fill : 'transparent';
+  // Над вузькими стовпцями всі сім підписів не вміщуються — лишаємо через один.
+  const labeledDays = PITCH >= 18 ? [0, 1, 2, 3, 4, 5, 6] : [0, 2, 4, 6];
 
   const nightsWord = plural(heatmap.nights, 'ніч', 'ночі', 'ночей');
   const summary = HEAT_LABELS.map((label, level) => `${label} год — ${heatmap.levelCounts[level]}`).join('; ');
 
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={`Рік у крапках, ${heatmap.year}. Записано ${heatmap.nights} ${nightsWord}. ${summary}.`}>
+    <View onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <Text variant="metricL" tabular>
           {String(heatmap.year)}
@@ -147,112 +135,136 @@ export function YearHeatmap({ heatmap, weekStartsOn }: YearHeatmapProps) {
         </Text>
       </View>
 
-      <View style={{ flexDirection: 'row', marginTop: 12 }}>
-        <View style={{ width: LABEL_W, marginTop: MONTH_BAND }} pointerEvents="none">
-          {pitch > 0
-            ? LABELED_ROWS.map((row) => (
-                <Text
-                  key={row}
-                  variant="caption"
-                  color="secondaryLabel"
-                  numberOfLines={1}
-                  style={{ position: 'absolute', left: 0, top: row * pitch + pitch / 2 - 7, fontSize: 10, lineHeight: 14 }}
-                >
-                  {weekdayLabel(row)}
-                </Text>
-              ))
-            : null}
-        </View>
+      <HeatLegend />
+      <SegmentedControl
+        style={{ marginTop: 12 }}
+        options={MODE_OPTIONS}
+        value={byMonth ? 'months' : 'solid'}
+        onChange={(mode) => onByMonthChange(mode === 'months')}
+      />
+      <Text variant="footnote" color="secondaryLabel" style={{ marginTop: 10 }}>
+        Торкніться квадратика, щоб побачити ніч
+      </Text>
 
-        <View style={{ flex: 1 }} onLayout={(event: LayoutChangeEvent) => setGridWidth(event.nativeEvent.layout.width)}>
-          <View style={{ height: MONTH_BAND }} pointerEvents="none">
-            {pitch > 0
-              ? monthLabels.map((item) => (
-                  <Text
-                    key={item.month}
-                    variant="caption"
-                    color="secondaryLabel"
-                    numberOfLines={1}
-                    style={{ position: 'absolute', left: item.col * pitch, top: 0, fontSize: 10, lineHeight: 14 }}
-                  >
-                    {MONTHS_TINY[item.month - 1]}
-                  </Text>
-                ))
-              : null}
+      {width > 0 ? (
+        <>
+          <View style={{ height: 16, marginTop: 12, marginBottom: 4 }} pointerEvents="none">
+            {labeledDays.map((day) => (
+              <Text
+                key={day}
+                variant="caption"
+                color="secondaryLabel"
+                numberOfLines={1}
+                align="center"
+                style={{ position: 'absolute', left: gridLeft + day * PITCH - 4, top: 0, width: CELL + 8, fontSize: 10, lineHeight: 14 }}
+              >
+                {weekdayLabel(day, weekStartsOn)}
+              </Text>
+            ))}
           </View>
 
-          {pitch > 0 ? (
-            <>
-              <Animated.View pointerEvents="none" style={{ height: gridHeight, opacity: grow, transform: [{ scale: lift }] }}>
-                <Svg width={gridWidth} height={gridHeight}>
-                  {paths.future ? <Path d={paths.future} fill={colors.fill} opacity={0.45} /> : null}
-                  {paths.empty ? <Path d={paths.empty} fill={colors.fill} /> : null}
-                  {paths.levels.map((d, level) => (d ? <Path key={level} d={d} fill={colors.heat[level]} /> : null))}
-                </Svg>
-              </Animated.View>
-              <SelectionRing cell={selected} pitch={pitch} size={ringSize} top={MONTH_BAND} color={colors.label} />
-              {/* Прозорий шар зверху ловить дотики й проведення пальцем; крапки під ним не інтерактивні. */}
+          <View
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={`Рік у крапках, ${heatmap.year}. Записано ${heatmap.nights} ${nightsWord}. ${summary}.`}
+            style={{ height: gridHeight }}
+          >
+            {layout.labels.map((item) => (
+              <Text
+                key={item.month}
+                variant="caption"
+                color="secondaryLabel"
+                numberOfLines={1}
+                style={{ position: 'absolute', left: gridLeft - MONTH_W, top: lineTop[item.line] + CELL / 2 - 7, fontSize: 10, lineHeight: 14 }}
+              >
+                {MONTHS_TINY[item.month - 1]}
+              </Text>
+            ))}
+
+            <Animated.View pointerEvents="none" style={{ position: 'absolute', left: gridLeft, top: 0, width: GRID_W, opacity: grow }}>
+              {canvases.map((canvas, index) => (
+                <View key={index} style={{ height: canvas.height }}>
+                  <Svg width={GRID_W} height={canvas.height}>
+                    {canvas.future ? <Path d={canvas.future} fill={colors.fill} opacity={0.45} /> : null}
+                    {canvas.empty ? <Path d={canvas.empty} fill={colors.fill} /> : null}
+                    {canvas.levels.map((d, level) => (d ? <Path key={level} d={d} fill={colors.heat[level]} /> : null))}
+                  </Svg>
+                </View>
+              ))}
+            </Animated.View>
+
+            <SelectionRing
+              position={selected ? { x: gridLeft + selected.cell.day * PITCH, y: lineTop[selected.line] } : null}
+              color={colors.label}
+            />
+
+            {/* Прозорий шар зверху ловить лише дотики: проведення пальцем гортає сторінку. */}
+            <Pressable onPress={pick} style={{ position: 'absolute', left: gridLeft, top: 0, width: GRID_W, height: gridHeight }} />
+
+            {selected ? (
               <View
-                {...responder.panHandlers}
-                style={{ position: 'absolute', left: 0, top: MONTH_BAND, width: gridWidth, height: gridHeight }}
-              />
-            </>
-          ) : null}
-        </View>
-      </View>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12, minHeight: 20 }}>
-        <View style={{ marginRight: 8, opacity: selected ? 1 : 0 }}>
-          <Dot color={readoutColor} size={10} />
-        </View>
-        <Text variant="subhead" color={selected ? 'label' : 'secondaryLabel'} numberOfLines={1} style={{ flex: 1, fontFamily: selected ? fontFamilies.semibold : fontFamilies.regular }}>
-          {readout}
-        </Text>
-      </View>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
-        {HEAT_LABELS.map((label, level) => (
-          <View key={label} style={{ flexDirection: 'row', alignItems: 'center', marginRight: 12 }}>
-            <Dot color={colors.heat[level]} />
-            <Text variant="caption" color="secondaryLabel" tabular style={{ marginLeft: 5, fontSize: 11 }}>
-              {label}
-            </Text>
+                pointerEvents="none"
+                accessibilityLiveRegion="polite"
+                style={{
+                  position: 'absolute',
+                  left: Math.min(gridLeft + GRID_W + CALLOUT_GAP, width - CALLOUT_W),
+                  top: Math.max(0, Math.min(lineTop[selected.line] + CELL / 2 - CALLOUT_H / 2, gridHeight - CALLOUT_H)),
+                  width: CALLOUT_W,
+                  height: CALLOUT_H,
+                  borderRadius: 12,
+                  paddingHorizontal: 10,
+                  justifyContent: 'center',
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor: colors.separator,
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ marginRight: 5 }}>
+                    <Swatch color={selected.cell.level !== null ? colors.heat[selected.cell.level] : colors.fill} />
+                  </View>
+                  <Text variant="caption" color="secondaryLabel" numberOfLines={1}>
+                    {formatDayMedium(selected.cell.date)}
+                  </Text>
+                </View>
+                <Text variant="subhead" numberOfLines={1} style={{ marginTop: 2, fontFamily: fontFamilies.semibold }}>
+                  {nightValue(selected.cell)}
+                </Text>
+              </View>
+            ) : null}
           </View>
-        ))}
-        <Text variant="caption" color="secondaryLabel" style={{ fontSize: 11 }}>
-          год
-        </Text>
-      </View>
+        </>
+      ) : null}
     </View>
   );
 }
 
 interface SelectionRingProps {
-  cell: HeatCell | null;
-  pitch: number;
-  size: number;
-  /** Відступ сітки від верху контейнера. */
-  top: number;
+  /** Лівий верхній кут вибраного квадратика або null. */
+  position: { x: number; y: number } | null;
   color: string;
 }
 
-/** Кільце навколо вибраної крапки: пружно перелітає від одної до іншої, а не стрибає. */
-function SelectionRing({ cell, pitch, size, top, color }: SelectionRingProps) {
+/** Рамка навколо вибраного квадратика: пружно перелітає від одного до іншого, а не стрибає. */
+function SelectionRing({ position, color }: SelectionRingProps) {
   const reduceMotion = useReduceMotion();
   const x = useRef(new Animated.Value(0)).current;
   const y = useRef(new Animated.Value(0)).current;
   const show = useRef(new Animated.Value(0)).current;
   const placed = useRef(false);
+  const size = CELL + 6;
+  const left = position?.x;
+  const top = position?.y;
 
   useEffect(() => {
-    if (!cell) {
+    if (left === undefined || top === undefined) {
       Animated.timing(show, { toValue: 0, duration: 120, useNativeDriver: true }).start(() => {
         placed.current = false;
       });
       return;
     }
-    const tx = (cell.col + 0.5) * pitch - size / 2;
-    const ty = top + (cell.row + 0.5) * pitch - size / 2;
+    const tx = left - 3;
+    const ty = top - 3;
     if (!placed.current || reduceMotion) {
       x.setValue(tx);
       y.setValue(ty);
@@ -264,7 +276,7 @@ function SelectionRing({ cell, pitch, size, top, color }: SelectionRingProps) {
       ]).start();
     }
     Animated.spring(show, { toValue: 1, ...springs.press, useNativeDriver: true }).start();
-  }, [cell, pitch, size, top, reduceMotion, x, y, show]);
+  }, [left, top, reduceMotion, x, y, show]);
 
   const scale = useMemo(() => show.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }), [show]);
 
@@ -277,8 +289,8 @@ function SelectionRing({ cell, pitch, size, top, color }: SelectionRingProps) {
         top: 0,
         width: size,
         height: size,
-        borderRadius: size / 2,
-        borderWidth: 1.5,
+        borderRadius: RADIUS + 3,
+        borderWidth: 2,
         borderColor: color,
         opacity: show,
         transform: [{ translateX: x }, { translateY: y }, { scale }],

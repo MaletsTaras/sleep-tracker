@@ -444,6 +444,24 @@ export const ScrollView: any = forwardRef((props: any, ref: any) => {
     return () => ro.disconnect();
   }, [!!props.onContentSizeChange]);
   const h = !!props.horizontal;
+  // Прив’язка, як на Android: позиції рахуються в цілих пікселях (значення відкидають дробову частину).
+  const snapTimer = useRef<any>(undefined);
+  const snap = () => {
+    const { snapToOffsets, snapToInterval } = props;
+    if (!snapToOffsets && !snapToInterval) return;
+    clearTimeout(snapTimer.current);
+    snapTimer.current = setTimeout(() => {
+      const n = el.current;
+      if (!n) return;
+      const density = (window as any).__density ?? 1;
+      const at = n.scrollTop * density;
+      const step = Math.trunc(snapToInterval * density);
+      const target = snapToOffsets
+        ? snapToOffsets.map((o: number) => Math.trunc(o * density)).reduce((a: number, b: number) => (Math.abs(b - at) < Math.abs(a - at) ? b : a))
+        : Math.round(at / step) * step;
+      if (Math.abs(target / density - n.scrollTop) > 1) n.scrollTo({ top: target / density, behavior: 'instant' });
+    }, 100);
+  };
   return (
     <div
       ref={el}
@@ -451,6 +469,7 @@ export const ScrollView: any = forwardRef((props: any, ref: any) => {
       {...domProps(props)}
       onScroll={() => {
         const n = el.current;
+        snap();
         props.onScroll?.({ nativeEvent: { contentOffset: { x: n.scrollLeft, y: n.scrollTop }, contentSize: { width: n.scrollWidth, height: n.scrollHeight }, layoutMeasurement: { width: n.clientWidth, height: n.clientHeight } } });
       }}
       style={{ ...BASE, flexDirection: h ? 'row' : 'column', overflowX: h ? 'auto' : 'hidden', overflowY: h ? 'hidden' : 'auto', scrollbarWidth: 'none', flexGrow: 1, flexShrink: 1, ...toCss(props.style) }}
@@ -492,12 +511,14 @@ export const Pressable: any = forwardRef((props: any, ref: any) => {
         (e.nativeEvent as any).__claimed = true;
         props.onPressIn?.({ nativeEvent: {} });
       }}
-      onPointerUp={() => {
+      onPointerUp={(e) => {
         if (!down.current) return;
         down.current = false;
         if (claimedBy === self.current) claimedBy = null;
-        props.onPressOut?.({ nativeEvent: {} });
-        props.onPress?.({ nativeEvent: {} });
+        const box = el.current.getBoundingClientRect();
+        const nativeEvent = { locationX: e.clientX - box.left, locationY: e.clientY - box.top };
+        props.onPressOut?.({ nativeEvent });
+        props.onPress?.({ nativeEvent });
       }}
       onPointerLeave={() => self.current.terminate()}
       onPointerCancel={() => self.current.terminate()}
@@ -554,7 +575,11 @@ export const PanResponder: any = {
         if (config.onMoveShouldSetPanResponderCapture?.(ev, gs)) {
           tracking.claimed?.terminate();
           grant(e);
-        } else if (!tracking.claimed && config.onMoveShouldSetPanResponder?.(ev, gs)) grant(e);
+        } else if (config.onMoveShouldSetPanResponder?.(ev, gs)) {
+          // Як у RN: батьківський блок може забрати жест у кнопки під пальцем (вона за замовчуванням віддає).
+          tracking.claimed?.terminate();
+          grant(e);
+        }
         if (!granted) return;
       }
       config.onPanResponderMove?.(mk(e, tracking.target), gs);
@@ -640,4 +665,9 @@ export const Dimensions: any = { get: () => ({ width: window.innerWidth, height:
 
 export const Linking = {
   openSettings: async () => { (globalThis as any).__openedSettings = true; },
+  getInitialURL: async (): Promise<string | null> => (globalThis as any).__initialURL ?? null,
+  addEventListener: (_type: 'url', listener: (event: { url: string }) => void) => {
+    (globalThis as any).__openURL = (url: string) => listener({ url });
+    return { remove: () => undefined };
+  },
 };

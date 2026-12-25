@@ -51,6 +51,7 @@ export function parseSettings(raw: Record<string, string | undefined>): Settings
     entryMode: parseEntryMode(raw.entryMode),
     autoLatency: parseBool(raw.autoLatency, DEFAULT_SETTINGS.autoLatency),
     reminders: parseBool(raw.reminders, DEFAULT_SETTINGS.reminders),
+    heatByMonth: parseBool(raw.heatByMonth, DEFAULT_SETTINGS.heatByMonth),
   };
 }
 
@@ -65,5 +66,6 @@ export function serializeSettings(patch: Partial<Settings>): Record<string, stri
   if (patch.entryMode !== undefined) out.entryMode = parseEntryMode(patch.entryMode);
   if (patch.autoLatency !== undefined) out.autoLatency = String(Boolean(patch.autoLatency));
   if (patch.reminders !== undefined) out.reminders = String(Boolean(patch.reminders));
+  if (patch.heatByMonth !== undefined) out.heatByMonth = String(Boolean(patch.heatByMonth));
   return out;
 }

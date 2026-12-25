@@ -10,6 +10,7 @@ import {
   formatDuration,
   formatMonthYear,
   MONTHS_NOMINATIVE,
+  plural,
   WEEKDAYS_FULL,
   weekdayLabels,
 } from '../domain/format';
@@ -60,4 +61,23 @@ export function weekdayBars(averages: readonly (number | null)[], weekStartsOn: 
       a11y: value === null ? `${WEEKDAYS_FULL[mon0]}: немає даних` : `${WEEKDAYS_FULL[mon0]}: у середньому ${formatDuration(value)}`,
     };
   });
+}
+
+/** Підпис над графіком «За днями тижня», коли вибрано стовпчик. `index` — позиція в порядку графіка. */
+export function weekdayReadout(
+  averages: readonly (number | null)[],
+  counts: readonly number[],
+  weekStartsOn: WeekStart,
+  index: number,
+): { title: string; value: string } | null {
+  const day = weekdayLabels(weekStartsOn)[index];
+  if (!day) return null;
+  const name = capitalize(WEEKDAYS_FULL[day.mon0]!);
+  const average = averages[day.mon0] ?? null;
+  const count = counts[day.mon0] ?? 0;
+  if (average === null) return { title: name, value: 'Немає записів' };
+  return {
+    title: `${name} · ${count} ${plural(count, 'ніч', 'ночі', 'ночей')}`,
+    value: `${formatDuration(average)} у середньому`,
+  };
 }

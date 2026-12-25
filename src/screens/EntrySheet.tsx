@@ -20,7 +20,7 @@ import { recordFor, suggestMinutes } from '../state/selectors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
 import { Chip } from '../ui/Chip';
-import { CrossFade } from '../ui/CrossFade';
+import { ModePager } from '../ui/ModePager';
 import { Duration } from '../ui/Duration';
 import { DurationPicker } from '../ui/DurationPicker';
 import { successHaptic, warningHaptic } from '../ui/haptics';
@@ -131,7 +131,10 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
     // Від часів до тривалості переходимо без стрибка: беремо те, що щойно вийшло з часів.
     if (next === 'duration' && timesMinutes !== null) setMinutes(timesMinutes);
     setMode(next);
-    updateSettings({ entryMode: next }).catch(() => undefined);
+    // Запис у базу перемальовує весь застосунок — робимо це, коли перехід уже відіграв.
+    setTimeout(() => {
+      updateSettings({ entryMode: next }).catch(() => undefined);
+    }, 400);
   };
 
   const changeAuto = (next: boolean) => {
@@ -229,8 +232,9 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={(_width, height) => setContentHeight(height)}
       >
-        <CrossFade id={mode}>
-          {mode === 'times' ? (
+        <ModePager
+          second={mode === 'duration'}
+          firstContent={
             <View>
               <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: 12 }}>
                 <TimeTile
@@ -303,7 +307,8 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
                 />
               </View>
             </View>
-          ) : (
+          }
+          secondContent={
             <View>
               <View style={{ alignItems: 'center', marginTop: compact ? 4 : 10, marginBottom: compact ? 6 : 12 }}>
                 <Duration minutes={minutes} variant="metricL" />
@@ -331,11 +336,11 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
                 </Text>
               ) : null}
             </View>
-          )}
-        </CrossFade>
+          }
+        />
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 20, marginTop: mode === 'times' ? 12 : 0 }}>
+      <View style={{ paddingHorizontal: 20, marginTop: 12 }}>
         <Button title={existing ? 'Оновити запис' : 'Зберегти'} onPress={save} disabled={busy || saveBlocked} />
         {existing ? (
           <Button title="Видалити запис" variant="plain" onPress={remove} disabled={busy} style={{ marginTop: 4 }} />

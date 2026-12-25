@@ -1,4 +1,5 @@
 import { EXTRA_TIPS } from './extraTips';
+import { MORE_TIPS } from './moreTips';
 import type { Tip, TipsProvider } from './types';
 
 /**
@@ -52,7 +53,7 @@ const BASE_TIPS: readonly Tip[] = [
 ];
 
 /** Увесь вбудований набір: стартові поради й факти плюс додаткові з `extraTips.ts`. */
-export const LOCAL_TIPS: readonly Tip[] = [...BASE_TIPS, ...EXTRA_TIPS];
+export const LOCAL_TIPS: readonly Tip[] = [...BASE_TIPS, ...EXTRA_TIPS, ...MORE_TIPS];
 
 export class LocalTipsProvider implements TipsProvider {
   readonly id = 'local';

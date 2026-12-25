@@ -97,6 +97,7 @@ test('тиждень: усі показники', () => {
   assert.equal(stats.buckets.reduce((sum, b) => sum + b.count, 0), stats.loggedDays);
 
   assert.deepEqual(stats.weekdayAverages, [420, 450, 390, 480, 300, 540, null]);
+  assert.deepEqual(stats.weekdayCounts, [1, 1, 1, 1, 1, 1, 0]);
 
   assert.equal(stats.previousAverageMinutes, 410);
   assert.equal(stats.deltaMinutes, 20);

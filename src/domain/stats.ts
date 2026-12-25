@@ -94,6 +94,8 @@ export interface PeriodStats {
   buckets: Bucket[];
   /** Середнє за днями тижня, індекс 0 = понеділок … 6 = неділя. */
   weekdayAverages: (number | null)[];
+  /** Скільки записаних ночей припало на кожен день тижня (той самий порядок). */
+  weekdayCounts: number[];
   series: SeriesPoint[];
   previousAverageMinutes: number | null;
   /** Середнє зараз мінус середнє в попередньому періоді. */
@@ -313,6 +315,7 @@ export function computeStats(records: Iterable<DayValue>, period: Period, option
     sleepDebtMinutes,
     buckets,
     weekdayAverages,
+    weekdayCounts,
     series: buildSeries(map, period, today),
     previousAverageMinutes,
     deltaMinutes,

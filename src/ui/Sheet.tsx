@@ -27,6 +27,7 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
   const reduceMotion = useReduceMotion();
   const [mounted, setMounted] = useState(visible);
   const [sheetHeight, setSheetHeight] = useState(0);
+  const [, setArrivals] = useState(0);
   const slide = useRef(new Animated.Value(windowHeight)).current;
 
   // Обробники жесту живуть довго, тож свіжі значення беруть звідси.
@@ -61,7 +62,8 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
         setMounted(true);
         return;
       }
-      glide(0);
+      // Анімація йде на рідному потоці; перемальовуємо аркуш наприкінці, щоб і дотики знали, де він тепер стоїть.
+      glide(0, () => setArrivals((count) => count + 1));
     } else if (mounted) {
       glide(windowHeight, () => setMounted(false));
     }
@@ -81,7 +83,8 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
+        // Забираємо жест лише після помітного руху вниз: легке тремтіння пальця не повинно нічого перехоплювати.
+        onMoveShouldSetPanResponder: (_event, gesture) => gesture.dy > 6 && gesture.dy > Math.abs(gesture.dx),
         onPanResponderTerminationRequest: () => false,
         // Вгору аркуш майже не рухається («гумовий» опір), униз іде слідом за пальцем.
         onPanResponderMove: (_event, gesture) => slide.setValue(gesture.dy < 0 ? gesture.dy / 6 : gesture.dy),
@@ -145,23 +148,32 @@ function SheetBody({ title, onClose, dragHandlers, children }: SheetBodyProps) {
         paddingBottom: Math.max(insets.bottom, 12) + 12,
       }}
     >
-      {/* За цю частину аркуш можна потягнути вниз, щоб закрити; вміст нижче (барабани, кнопки) жест не перехоплює. */}
-      <View {...dragHandlers}>
-        <View style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 2 }}>
-          <View style={{ width: 38, height: 5, borderRadius: 3, backgroundColor: colors.fillStrong }} />
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 6 }}>
+      {/*
+        Потягнути вниз, щоб закрити, можна за смужку й заголовок. Хрестик свідомо поза зоною жесту: інакше жест
+        забирав у нього дотик, щойно палець трохи зсунеться, і кнопка анімувалась, але не спрацьовувала.
+      */}
+      <View {...dragHandlers} style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 2 }}>
+        <View style={{ width: 38, height: 5, borderRadius: 3, backgroundColor: colors.fillStrong }} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 20 }}>
+        <View {...dragHandlers} style={{ flex: 1, paddingLeft: 20, paddingTop: 8, paddingBottom: 6 }}>
           <Text variant="title2" accessibilityRole="header">
             {title}
           </Text>
-          <Tap
-            onPress={onClose}
-            accessibilityLabel="Закрити"
-            style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Icon name="close" size={16} color={colors.secondaryLabel} strokeWidth={2.4} />
-          </Tap>
         </View>
+        {/*
+          Закриваємо вже на дотик (onPressIn), а не на відпускання: на телефоні перше натискання після виїзду аркуша
+          «відпадало», бо Android перевіряв відпускання за старим положенням кнопки. onPress лишається для TalkBack.
+        */}
+        <Tap
+          onPressIn={onClose}
+          onPress={onClose}
+          hitSlop={10}
+          accessibilityLabel="Закрити"
+          style={{ width: 32, height: 32, borderRadius: 16, marginTop: 2, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Icon name="close" size={16} color={colors.secondaryLabel} strokeWidth={2.4} />
+        </Tap>
       </View>
       {children}
     </View>

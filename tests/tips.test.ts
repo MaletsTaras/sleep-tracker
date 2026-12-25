@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { LOCAL_TIPS, LocalTipsProvider } from '../src/tips/localTips';
 import { createTipsProvider, FallbackTipsProvider } from '../src/tips/provider';
-import { parseTipsFeed, RemoteTipsProvider, type FetchLike } from '../src/tips/remote';
+import { onRemoteTipsUpdated, parseTipsFeed, RemoteTipsProvider, type FetchLike } from '../src/tips/remote';
 import { nextSlotStart, pickBySlot, ROTATION_HOURS, slotIndex } from '../src/tips/rotation';
 import type { KeyValueStore, Tip } from '../src/tips/types';
 
@@ -12,6 +12,7 @@ const HOUR = 3_600_000;
 test('вбудований набір: унікальні id, коректні тексти', () => {
   const ids = new Set(LOCAL_TIPS.map((t) => t.id));
   assert.equal(ids.size, LOCAL_TIPS.length);
+  assert.equal(new Set(LOCAL_TIPS.map((t) => t.text)).size, LOCAL_TIPS.length, 'тексти не повторюються');
   assert.ok(LOCAL_TIPS.length >= 30);
   for (const tip of LOCAL_TIPS) {
     assert.ok(tip.text.length >= 40 && tip.text.length <= 220, `${tip.id}: довжина ${tip.text.length}`);
@@ -201,4 +202,34 @@ test('запасний варіант: інтернет → вбудовані �
   const chain = new FallbackTipsProvider([throwing, new LocalTipsProvider()]);
   assert.equal((await chain.load()).length, LOCAL_TIPS.length);
   assert.deepEqual(await new FallbackTipsProvider([]).load(), []);
+});
+
+test('інтернет-поради: стан кешу та примусове оновлення', async () => {
+  const store = memoryStore();
+  let now = 1_000_000;
+  const provider = new RemoteTipsProvider({ url: 'u', fetchImpl: okFetch(FEED), store, now: () => now });
+  assert.equal(await provider.status(), null);
+
+  let updates = 0;
+  const unsubscribe = onRemoteTipsUpdated(() => {
+    updates += 1;
+  });
+  const first = await provider.refresh();
+  assert.equal(first.fetchedAt, now);
+  assert.deepEqual(await provider.status(), first);
+
+  // свіжий кеш не заважає ручному оновленню
+  now += 1000;
+  assert.equal((await provider.refresh()).fetchedAt, now);
+  assert.equal(updates, 2);
+  unsubscribe();
+
+  // без інтернету ручне оновлення повідомляє про помилку, а старий кеш лишається
+  const failing: FetchLike = async () => {
+    throw new Error('offline');
+  };
+  const offline = new RemoteTipsProvider({ url: 'u', fetchImpl: failing, store, now: () => now + 5000 });
+  await assert.rejects(offline.refresh());
+  assert.equal((await offline.status())?.fetchedAt, now);
+  assert.equal(updates, 2);
 });

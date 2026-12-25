@@ -4,7 +4,7 @@
  * а цей код легко тестувати окремо.
  */
 
-import { dayOf, monthOf, weekdayMon0, yearOf } from './dates';
+import { addDays, dayOf, monthOf, todayISO, weekdayMon0, yearOf } from './dates';
 import type { DateISO, WeekStart } from './types';
 
 export const WEEKDAYS_FULL = ['понеділок', 'вівторок', 'середа', 'четвер', 'п’ятниця', 'субота', 'неділя'] as const;
@@ -114,6 +114,21 @@ export function formatDayMedium(date: DateISO): string {
 /** «3 жовт.». */
 export function formatDayShort(date: DateISO): string {
   return `${dayOf(date)} ${MONTHS_SHORT[monthOf(date) - 1]}.`;
+}
+
+/** Момент часу поруч із сьогоднішнім днем: «сьогодні о 09:05», «вчора о 23:10», «3 березня о 07:00». */
+export function formatMoment(at: number, today: DateISO): string {
+  const moment = new Date(at);
+  const date = todayISO(moment);
+  const day =
+    date === today
+      ? 'сьогодні'
+      : date === addDays(today, 1)
+        ? 'завтра'
+        : date === addDays(today, -1)
+          ? 'вчора'
+          : formatDayMedium(date);
+  return `${day} о ${formatTimeOfDay(moment.getHours() * 60 + moment.getMinutes())}`;
 }
 
 /** «Жовтень 2026». */

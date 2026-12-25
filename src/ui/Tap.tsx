@@ -8,6 +8,8 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export interface TapProps {
   onPress?: () => void;
+  /** Викликається вже в мить дотику. */
+  onPressIn?: () => void;
   onLongPress?: () => void;
   disabled?: boolean;
   /** Вібровідгук під час натискання. */
@@ -30,6 +32,7 @@ export interface TapProps {
  */
 export function Tap({
   onPress,
+  onPressIn,
   onLongPress,
   disabled,
   haptic = false,
@@ -61,7 +64,10 @@ export function Tap({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled, ...accessibilityState }}
-      onPressIn={() => animate(true)}
+      onPressIn={() => {
+        animate(true);
+        onPressIn?.();
+      }}
       onPressOut={() => animate(false)}
       onLongPress={onLongPress}
       onPress={() => {

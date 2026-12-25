@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
-import { yearOf } from '../domain/dates';
+import { monthOf, yearOf } from '../domain/dates';
 import { formatDayMedium, formatDays, formatDuration, formatPercent, formatTimeOfDay, plural } from '../domain/format';
 import { buildYearHeatmap } from '../domain/heatmap';
 import {
@@ -17,7 +17,7 @@ import {
 import { computeTimeStats } from '../domain/timeStats';
 import { SOURCE_LABELS, type DateISO, type SourceId } from '../domain/types';
 import { useApp } from '../state/AppContext';
-import { readoutFor, seriesToBars, weekdayBars } from '../state/chartData';
+import { readoutFor, seriesToBars, weekdayBars, weekdayReadout } from '../state/chartData';
 import { buildInsights, dayValuesFor, hasSource } from '../state/selectors';
 import { useDemoControls } from '../state/useDemoControls';
 import { layout } from '../theme/layout';
@@ -27,6 +27,7 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { BarChart } from '../ui/charts/BarChart';
 import { HBars, type HBarRow } from '../ui/charts/HBars';
+import { MonthHeatmap } from '../ui/charts/MonthHeatmap';
 import { YearHeatmap } from '../ui/charts/YearHeatmap';
 import { DeltaBadge } from '../ui/DeltaBadge';
 import { Duration } from '../ui/Duration';
@@ -68,7 +69,7 @@ export interface StatsScreenProps {
 
 export function StatsScreen({ onAdd }: StatsScreenProps) {
   const { colors } = useTheme();
-  const { records, settings, today } = useApp();
+  const { records, settings, today, updateSettings } = useApp();
   const demoControls = useDemoControls();
 
   const [kind, setKind] = useState<PeriodKind>('week');
@@ -76,7 +77,12 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const [source, setSource] = useState<SourceId>('manual');
   const [selected, setSelected] = useState<number | null>(null);
 
-  useEffect(() => setSelected(null), [kind, anchor, source]);
+  const [weekday, setWeekday] = useState<number | null>(null);
+
+  useEffect(() => {
+    setSelected(null);
+    setWeekday(null);
+  }, [kind, anchor, source]);
 
   const showSourceSwitch = hasSource(records, 'watch');
   const activeSource: SourceId = showSourceSwitch ? source : 'manual';
@@ -92,9 +98,9 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const bars = useMemo(() => seriesToBars(stats.series, kind), [stats.series, kind]);
   const weekdays = useMemo(() => weekdayBars(stats.weekdayAverages, settings.weekStartsOn), [stats.weekdayAverages, settings.weekStartsOn]);
   const insights = useMemo(() => buildInsights(stats), [stats]);
-  // «Рік у крапках» показуємо лише в річному режимі; джерело (мої записи / годинник) те саме, що й у решти статистики.
+  // Сітка «в крапках» є в місяці та році; джерело (мої записи / годинник) те саме, що й у решти статистики.
   const heatmap = useMemo(
-    () => (kind === 'year' ? buildYearHeatmap(days, yearOf(period.start), today, settings.weekStartsOn) : null),
+    () => (kind !== 'week' ? buildYearHeatmap(days, yearOf(period.start), today, settings.weekStartsOn) : null),
     [kind, days, period.start, today, settings.weekStartsOn],
   );
   // Режим сну (коли лягає, прокидається, скільки засинає) є лише в ручних записів, де користувач вводив часи.
@@ -103,6 +109,8 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
     [activeSource, records, period.start, period.end],
   );
   const readout = selected !== null ? readoutFor(stats.series[selected], kind) : null;
+  const dayReadout =
+    weekday !== null ? weekdayReadout(stats.weekdayAverages, stats.weekdayCounts, settings.weekStartsOn, weekday) : null;
 
   const maxBucket = Math.max(0, ...stats.buckets.map((bucket) => bucket.count));
   const bucketRows: HBarRow[] = stats.buckets.map((bucket) => ({
@@ -227,15 +235,6 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
             </View>
           </Card>
 
-          {heatmap ? (
-            <>
-              <SectionTitle title="Рік у крапках" />
-              <Card padding={18}>
-                <YearHeatmap heatmap={heatmap} weekStartsOn={settings.weekStartsOn} />
-              </Card>
-            </>
-          ) : null}
-
           <SectionTitle title="Підсумки" />
           <View style={{ flexDirection: 'row' }}>
             <Tile
@@ -359,10 +358,27 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
             <>
               <SectionTitle title="За днями тижня" />
               <Card>
-                <Text variant="footnote" color="secondaryLabel" style={{ marginBottom: 12 }}>
-                  Середня тривалість сну
-                </Text>
-                <BarChart data={weekdays} goal={settings.goalMinutes} plotHeight={120} showYAxis={false} />
+                <View style={{ marginBottom: 12 }}>
+                  <Text variant="footnote" color="secondaryLabel">
+                    {dayReadout ? dayReadout.title : 'Середня тривалість сну'}
+                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                    <Text variant="title3">{dayReadout ? dayReadout.value : formatDuration(stats.averageMinutes ?? 0)}</Text>
+                    {dayReadout ? null : (
+                      <Text variant="footnote" color="secondaryLabel" style={{ marginLeft: 12 }}>
+                        оберіть день
+                      </Text>
+                    )}
+                  </View>
+                </View>
+                <BarChart
+                  data={weekdays}
+                  goal={settings.goalMinutes}
+                  plotHeight={120}
+                  showYAxis={false}
+                  selectedIndex={weekday}
+                  onSelect={setWeekday}
+                />
               </Card>
             </>
           ) : null}
@@ -381,6 +397,31 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
                     </Text>
                   </View>
                 ))}
+              </Card>
+            </>
+          ) : null}
+
+          {heatmap && kind === 'month' ? (
+            <>
+              <SectionTitle title="Місяць у крапках" />
+              <Card padding={18}>
+                <MonthHeatmap heatmap={heatmap} month={monthOf(period.start)} weekStartsOn={settings.weekStartsOn} />
+              </Card>
+            </>
+          ) : null}
+
+          {heatmap && kind === 'year' ? (
+            <>
+              <SectionTitle title="Рік у крапках" />
+              <Card padding={18}>
+                <YearHeatmap
+                  heatmap={heatmap}
+                  weekStartsOn={settings.weekStartsOn}
+                  byMonth={settings.heatByMonth}
+                  onByMonthChange={(byMonth) => {
+                    updateSettings({ heatByMonth: byMonth }).catch(() => undefined);
+                  }}
+                />
               </Card>
             </>
           ) : null}
