@@ -38,3 +38,17 @@ test('тривалість форматується поточною мовою'
   }
   assert.equal(formatDuration(450), uk);
 });
+
+test('англійська стрічка порад: ті самі id і типи, що в українській, і текст проходить перевірку', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parseTipsFeed } = await import('../src/tips/remote');
+  const load = (name: string) => parseTipsFeed(JSON.parse(readFileSync(new URL(`../feed/${name}`, import.meta.url), 'utf8')));
+  const uk = load('tips.json');
+  const en = load('tips.en.json');
+  assert.ok(uk && en, 'обидві стрічки мають коректний формат');
+  assert.equal(en.skipped, 0, 'жодну пораду англійської стрічки не відкинуто');
+  assert.equal(en.tips.length, uk.tips.length);
+  assert.deepEqual(en.tips.map((t) => t.id), uk.tips.map((t) => t.id));
+  assert.deepEqual(en.tips.map((t) => t.kind), uk.tips.map((t) => t.kind));
+  for (const tip of en.tips) assert.doesNotMatch(tip.text, /[а-яіїєґ]/i, tip.id);
+});

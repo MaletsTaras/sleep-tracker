@@ -1,0 +1,1500 @@
+{
+  "version": 1,
+  "tips": [
+    {
+      "id": "r-001",
+      "kind": "tip",
+      "text": "Try the \"10–3–2–1 rule\": no caffeine 10 hours before bed, no food or alcohol 3 hours before, no work 2 hours before, no screens 1 hour before."
+    },
+    {
+      "id": "r-002",
+      "kind": "tip",
+      "text": "Keep a notebook by the bed: if a thought or task suddenly comes to mind, write it down and get back to sleep."
+    },
+    {
+      "id": "r-003",
+      "kind": "tip",
+      "text": "A cool shower or splashing cold water on your face in the morning helps you wake up, and a warm shower in the evening helps you unwind."
+    },
+    {
+      "id": "r-004",
+      "kind": "tip",
+      "text": "Set aside a 15-minute \"worry window\" during the day for anxious thoughts, so they don't show up at night."
+    },
+    {
+      "id": "r-005",
+      "kind": "tip",
+      "text": "If you wake up tired, try moving your bedtime 30 minutes earlier for a week and see how you feel."
+    },
+    {
+      "id": "r-006",
+      "kind": "tip",
+      "text": "To fall asleep faster, try \"cognitive shuffling\": think of words that start with one letter, or list countries in alphabetical order."
+    },
+    {
+      "id": "r-007",
+      "kind": "tip",
+      "text": "Try not to eat 2–3 hours before bed, and don't go to bed hungry either: a light snack is better than strong hunger."
+    },
+    {
+      "id": "r-008",
+      "kind": "tip",
+      "text": "Set an alarm not only for the morning but also for bedtime: a gentle signal 30 minutes before sleep reminds you to wrap things up."
+    },
+    {
+      "id": "r-009",
+      "kind": "tip",
+      "text": "Weekends are no reason to shift your schedule by hours: a difference of more than 1–2 hours from weekdays throws off your body clock."
+    },
+    {
+      "id": "r-010",
+      "kind": "tip",
+      "text": "Try a walk after dinner: light walking aids digestion and calms your thoughts before bed."
+    },
+    {
+      "id": "r-011",
+      "kind": "tip",
+      "text": "If a street lamp shines through the window, thick curtains or a sleep mask will make the night darker and your sleep deeper."
+    },
+    {
+      "id": "r-012",
+      "kind": "tip",
+      "text": "Don't look at your phone in bed, not even \"for five minutes\": the feed quickly turns those minutes into an hour and pushes sleep away."
+    },
+    {
+      "id": "r-013",
+      "kind": "tip",
+      "text": "Take care of the morning: prepare clothes and breakfast the evening before. A calm morning lowers evening worry about the next day."
+    },
+    {
+      "id": "r-014",
+      "kind": "tip",
+      "text": "After intense training, give yourself 1–2 hours to \"cool down\" before bed, so your body can settle."
+    },
+    {
+      "id": "r-015",
+      "kind": "tip",
+      "text": "If you like reading from a screen in the evening, turn on warm light and lower the brightness to the minimum."
+    },
+    {
+      "id": "r-016",
+      "kind": "tip",
+      "text": "A 5–10 minute evening stretch releases tension in your shoulders and back and helps you relax before sleep."
+    },
+    {
+      "id": "r-017",
+      "kind": "tip",
+      "text": "Don't leave the hallway light on overnight: darkness helps your body make melatonin."
+    },
+    {
+      "id": "r-018",
+      "kind": "tip",
+      "text": "If mornings are hard, put the alarm clock away from the bed: you'll have to get up, and light and movement will help you wake up."
+    },
+    {
+      "id": "r-019",
+      "kind": "tip",
+      "text": "Take care of the room's humidity: very dry air irritates the nose and throat and can interfere with sleep."
+    },
+    {
+      "id": "r-020",
+      "kind": "tip",
+      "text": "Be kind to your sleep: don't punish yourself for a sleepless night. Calm down and return to your usual routine."
+    },
+    {
+      "id": "r-021",
+      "kind": "fact",
+      "text": "Over the course of the night the brain goes through several sleep cycles, and the share of REM sleep grows in each later cycle toward morning."
+    },
+    {
+      "id": "r-022",
+      "kind": "fact",
+      "text": "Some people get a \"second wind\" in the evening: late at night the body clock briefly raises alertness, and then sleepiness comes on stronger."
+    },
+    {
+      "id": "r-023",
+      "kind": "fact",
+      "text": "Newborns barely tell day from night: their circadian rhythm develops only during the first months of life."
+    },
+    {
+      "id": "r-024",
+      "kind": "fact",
+      "text": "Studies show that after too little sleep, people find it harder to recognize emotions on other people's faces."
+    },
+    {
+      "id": "r-025",
+      "kind": "fact",
+      "text": "Studies show that after a night of insufficient sleep, test results for attention and memory are on average worse than after a normal night."
+    },
+    {
+      "id": "r-026",
+      "kind": "fact",
+      "text": "Research suggests that in the first month after birth, dolphin calves and their mothers hardly sleep: they keep swimming and watching for danger."
+    },
+    {
+      "id": "r-027",
+      "kind": "fact",
+      "text": "People sleep about a third of their lives, while animals vary widely: from 2–3 hours in elephants to more than 18 in koalas and bats."
+    },
+    {
+      "id": "r-028",
+      "kind": "fact",
+      "text": "In the 1930s researchers used electroencephalography for the first time to describe that sleep consists of stages."
+    },
+    {
+      "id": "r-029",
+      "kind": "fact",
+      "text": "REM sleep was discovered in 1953: researchers noticed that the eyes of sleeping people move quickly under the lids, and that is when dreams most often happen."
+    },
+    {
+      "id": "r-030",
+      "kind": "fact",
+      "text": "A drop in body temperature and a rise in melatonin are two important \"night signals\" for the body."
+    },
+    {
+      "id": "r-031",
+      "kind": "fact",
+      "text": "Studies link light at night in the bedroom with worse sleep, so thick curtains and switched-off indicator lights really do matter."
+    },
+    {
+      "id": "r-032",
+      "kind": "fact",
+      "text": "Some rare gene variants (including DEC2) let their carriers function on about 6 hours of sleep; for most people, sleeping that little is harmful."
+    },
+    {
+      "id": "r-033",
+      "kind": "fact",
+      "text": "Children sleep differently in different cultures: in some places sharing a bed with parents is a tradition, and in other countries it is the exception."
+    },
+    {
+      "id": "r-034",
+      "kind": "fact",
+      "text": "A microsleep lasting three seconds at 100 km/h means more than 80 meters covered blind, so drowsiness at the wheel is dangerous."
+    },
+    {
+      "id": "r-035",
+      "kind": "fact",
+      "text": "Sleeping before midnight is not \"more valuable\" than sleeping later: what matters is duration and regularity, as well as fit with your chronotype."
+    },
+    {
+      "id": "r-036",
+      "kind": "fact",
+      "text": "The \"cost\" of one short night is small, but the fatigue builds up: several short nights in a row noticeably reduce alertness."
+    },
+    {
+      "id": "r-037",
+      "kind": "fact",
+      "text": "During REM sleep the body regulates its temperature less well than in other stages, so a cool room and a warm blanket make a good combination."
+    },
+    {
+      "id": "r-038",
+      "kind": "fact",
+      "text": "In hot countries, the traditional daily routine often includes a break in the afternoon: it helps people wait out the heat and lose less sleep."
+    },
+    {
+      "id": "r-039",
+      "kind": "fact",
+      "text": "With age the body clock usually shifts earlier: older people more often wake up and fall asleep earlier."
+    },
+    {
+      "id": "r-040",
+      "kind": "fact",
+      "text": "People react to caffeine differently: some clear it from the body quickly, while others still feel alert 8–10 hours later."
+    },
+    {
+      "id": "r-041",
+      "kind": "tip",
+      "text": "In the evening, pack your bag for tomorrow: the morning will start more calmly."
+    },
+    {
+      "id": "r-042",
+      "kind": "tip",
+      "text": "Take a \"water break\" each time you finish a task."
+    },
+    {
+      "id": "r-043",
+      "kind": "tip",
+      "text": "In the morning, do a few stretches in bed before getting up."
+    },
+    {
+      "id": "r-044",
+      "kind": "tip",
+      "text": "Park a bit farther from the entrance: a few hundred steps add up on their own."
+    },
+    {
+      "id": "r-045",
+      "kind": "tip",
+      "text": "A 10-minute walk after lunch helps you avoid \"nodding off\"."
+    },
+    {
+      "id": "r-046",
+      "kind": "tip",
+      "text": "Do a few squats whenever you're waiting for something to load or heat up."
+    },
+    {
+      "id": "r-047",
+      "kind": "tip",
+      "text": "If you sit a lot, try doing part of your work standing up, but don't stand for hours without moving."
+    },
+    {
+      "id": "r-048",
+      "kind": "tip",
+      "text": "Try yoga or Pilates with a video lesson: 15 minutes is enough to start."
+    },
+    {
+      "id": "r-049",
+      "kind": "tip",
+      "text": "Swimming works the muscles and at the same time is easy on the joints."
+    },
+    {
+      "id": "r-050",
+      "kind": "tip",
+      "text": "Agree with a friend on regular walks together: it's harder to skip when someone is waiting for you."
+    },
+    {
+      "id": "r-051",
+      "kind": "tip",
+      "text": "Track not only your steps but also how you feel: the number is not the goal in itself."
+    },
+    {
+      "id": "r-052",
+      "kind": "tip",
+      "text": "After an illness, return to exercise gradually."
+    },
+    {
+      "id": "r-053",
+      "kind": "tip",
+      "text": "Loosen your feet by rolling a small ball under them."
+    },
+    {
+      "id": "r-054",
+      "kind": "tip",
+      "text": "Roll your shoulders back in circles: a simple counter to \"computer\" posture."
+    },
+    {
+      "id": "r-055",
+      "kind": "tip",
+      "text": "Clasp your hands behind your back and gently open your chest, without holding your breath."
+    },
+    {
+      "id": "r-056",
+      "kind": "tip",
+      "text": "Change your position often: the best posture is the one you'll soon change."
+    },
+    {
+      "id": "r-057",
+      "kind": "tip",
+      "text": "For long work sessions, put your laptop higher and connect a separate keyboard."
+    },
+    {
+      "id": "r-058",
+      "kind": "tip",
+      "text": "Switch to dark mode in the evening if a bright screen hurts your eyes."
+    },
+    {
+      "id": "r-059",
+      "kind": "tip",
+      "text": "Increase the font size on your phone if you have to squint."
+    },
+    {
+      "id": "r-060",
+      "kind": "tip",
+      "text": "Wear glasses or contact lenses as prescribed, and don't sleep in lenses unless your doctor has allowed it."
+    },
+    {
+      "id": "r-061",
+      "kind": "tip",
+      "text": "Don't rub your eyes with unwashed hands."
+    },
+    {
+      "id": "r-062",
+      "kind": "tip",
+      "text": "Light your desk so that there are no glare reflections on the screen."
+    },
+    {
+      "id": "r-063",
+      "kind": "tip",
+      "text": "After a loud event, give your ears a few hours of quiet."
+    },
+    {
+      "id": "r-064",
+      "kind": "tip",
+      "text": "Don't clean your ears with cotton swabs inside the ear canal: it pushes earwax deeper."
+    },
+    {
+      "id": "r-065",
+      "kind": "tip",
+      "text": "Fill a bottle with water before you leave the house."
+    },
+    {
+      "id": "r-066",
+      "kind": "tip",
+      "text": "Start your lunch with vegetables or a salad."
+    },
+    {
+      "id": "r-067",
+      "kind": "tip",
+      "text": "Try one new vegetable this week."
+    },
+    {
+      "id": "r-068",
+      "kind": "tip",
+      "text": "Seasonal produce is usually tastier and cheaper."
+    },
+    {
+      "id": "r-069",
+      "kind": "tip",
+      "text": "Frozen vegetables are a convenient and healthy alternative when fresh ones aren't available."
+    },
+    {
+      "id": "r-070",
+      "kind": "tip",
+      "text": "Replace some white bread with whole-grain bread."
+    },
+    {
+      "id": "r-071",
+      "kind": "tip",
+      "text": "Pour snacks into a small bowl instead of eating straight from the big package."
+    },
+    {
+      "id": "r-072",
+      "kind": "tip",
+      "text": "Chew more slowly: the feeling of fullness doesn't come right away."
+    },
+    {
+      "id": "r-073",
+      "kind": "tip",
+      "text": "Don't keep sweets on your desk: make yourself get up to get them."
+    },
+    {
+      "id": "r-074",
+      "kind": "tip",
+      "text": "A breakfast with protein helps you stay full longer."
+    },
+    {
+      "id": "r-075",
+      "kind": "tip",
+      "text": "Plan your meals for several days: fewer impulse purchases and less wasted food."
+    },
+    {
+      "id": "r-076",
+      "kind": "tip",
+      "text": "Check the expiry date before you cook."
+    },
+    {
+      "id": "r-077",
+      "kind": "tip",
+      "text": "Don't rinse raw chicken under the tap: splashes spread bacteria around the kitchen."
+    },
+    {
+      "id": "r-078",
+      "kind": "tip",
+      "text": "Limit fried food: baking, stewing and steaming are great alternatives."
+    },
+    {
+      "id": "r-079",
+      "kind": "tip",
+      "text": "A pot of herbs on the windowsill gives you fresh seasoning at hand."
+    },
+    {
+      "id": "r-080",
+      "kind": "tip",
+      "text": "If you drink alcohol, keep it moderate and alternate with water. The safest option is not to drink at all."
+    },
+    {
+      "id": "r-081",
+      "kind": "tip",
+      "text": "Trying to quit smoking? Talk to a doctor: help significantly increases your chances."
+    },
+    {
+      "id": "r-082",
+      "kind": "tip",
+      "text": "Carry hand sanitizer in case there's nowhere to wash your hands."
+    },
+    {
+      "id": "r-083",
+      "kind": "tip",
+      "text": "Don't borrow other people's toothbrushes, razors or face towels."
+    },
+    {
+      "id": "r-084",
+      "kind": "tip",
+      "text": "Dry bath towels completely after each use."
+    },
+    {
+      "id": "r-085",
+      "kind": "tip",
+      "text": "Take care of your feet's comfort: clean, dry socks every day."
+    },
+    {
+      "id": "r-086",
+      "kind": "tip",
+      "text": "If you cut yourself, rinse the wound with clean water and cover it with a plaster."
+    },
+    {
+      "id": "r-087",
+      "kind": "tip",
+      "text": "Write a list of your medicines and allergies and keep it in your wallet or on your phone."
+    },
+    {
+      "id": "r-088",
+      "kind": "tip",
+      "text": "Before a doctor's visit, write down your questions so you don't forget anything."
+    },
+    {
+      "id": "r-089",
+      "kind": "tip",
+      "text": "Don't hesitate to ask your doctor again if something is unclear."
+    },
+    {
+      "id": "r-090",
+      "kind": "tip",
+      "text": "Store medicines in their original packaging and out of children's reach."
+    },
+    {
+      "id": "r-091",
+      "kind": "tip",
+      "text": "In hot weather, never leave children or pets in a closed car, not even for a short time."
+    },
+    {
+      "id": "r-092",
+      "kind": "tip",
+      "text": "In winter, walk on ice with short steps and don't keep your hands in your pockets."
+    },
+    {
+      "id": "r-093",
+      "kind": "tip",
+      "text": "In the evening, wear something reflective on the road."
+    },
+    {
+      "id": "r-094",
+      "kind": "tip",
+      "text": "Don't use your phone while crossing the road."
+    },
+    {
+      "id": "r-095",
+      "kind": "tip",
+      "text": "When driving long distances, plan a break roughly every two hours."
+    },
+    {
+      "id": "r-096",
+      "kind": "tip",
+      "text": "Check where your fire extinguisher and first aid kit are at home."
+    },
+    {
+      "id": "r-097",
+      "kind": "tip",
+      "text": "Don't leave food on the stove unattended."
+    },
+    {
+      "id": "r-098",
+      "kind": "tip",
+      "text": "It's useful to know how to shut off water, gas and electricity at home."
+    },
+    {
+      "id": "r-099",
+      "kind": "tip",
+      "text": "Breathe \"in a square\": inhale, pause, exhale, pause — four counts each."
+    },
+    {
+      "id": "r-100",
+      "kind": "tip",
+      "text": "When you feel anxious, place your palm on your belly and feel it rise as you inhale."
+    },
+    {
+      "id": "r-101",
+      "kind": "tip",
+      "text": "Write down your worry and next to it the first step you can take."
+    },
+    {
+      "id": "r-102",
+      "kind": "tip",
+      "text": "Separate what you can influence from what you can't, and start with the first."
+    },
+    {
+      "id": "r-103",
+      "kind": "tip",
+      "text": "Allow yourself an evening with no plans."
+    },
+    {
+      "id": "r-104",
+      "kind": "tip",
+      "text": "Turn off work email outside working hours, if you can."
+    },
+    {
+      "id": "r-105",
+      "kind": "tip",
+      "text": "Send someone a kind message for no particular reason."
+    },
+    {
+      "id": "r-106",
+      "kind": "tip",
+      "text": "Listen without interrupting: attention is a generous gift."
+    },
+    {
+      "id": "r-107",
+      "kind": "tip",
+      "text": "Give a compliment to someone you see every day."
+    },
+    {
+      "id": "r-108",
+      "kind": "tip",
+      "text": "Volunteering or small help to a neighbor adds a sense of meaning."
+    },
+    {
+      "id": "r-109",
+      "kind": "tip",
+      "text": "Pet a cat or dog: a few calm minutes together soothe you both."
+    },
+    {
+      "id": "r-110",
+      "kind": "tip",
+      "text": "Read a few pages of a book instead of scrolling social media."
+    },
+    {
+      "id": "r-111",
+      "kind": "tip",
+      "text": "Remove from your home screen the apps you get stuck in."
+    },
+    {
+      "id": "r-112",
+      "kind": "tip",
+      "text": "Eat lunch at the table, not at the keyboard: a small rest for your mind."
+    },
+    {
+      "id": "r-113",
+      "kind": "tip",
+      "text": "At the end of the day, remember what went well, not only what didn't."
+    },
+    {
+      "id": "r-114",
+      "kind": "tip",
+      "text": "Don't compare your behind-the-scenes with other people's festive photos."
+    },
+    {
+      "id": "r-115",
+      "kind": "tip",
+      "text": "If you're tired of making decisions, simplify the small things: you can choose clothes and breakfast in advance."
+    },
+    {
+      "id": "r-116",
+      "kind": "tip",
+      "text": "A day off without an alarm is nice, but don't push your wake-up time too far back."
+    },
+    {
+      "id": "r-117",
+      "kind": "tip",
+      "text": "Charge your phone outside the bedroom and use a regular alarm clock."
+    },
+    {
+      "id": "r-118",
+      "kind": "tip",
+      "text": "Air out the room for a few minutes before bed."
+    },
+    {
+      "id": "r-119",
+      "kind": "tip",
+      "text": "Make an \"evening list\" of three actions and repeat it every day."
+    },
+    {
+      "id": "r-120",
+      "kind": "tip",
+      "text": "Don't take a laptop to bed: the bed is for rest."
+    },
+    {
+      "id": "r-121",
+      "kind": "tip",
+      "text": "If you feel like a snack in the evening, check: is it hunger or boredom?"
+    },
+    {
+      "id": "r-122",
+      "kind": "tip",
+      "text": "Lower the TV sound and the lights half an hour before bedtime."
+    },
+    {
+      "id": "r-123",
+      "kind": "tip",
+      "text": "Write your bedtime on a piece of paper and put it where you can see it."
+    },
+    {
+      "id": "r-124",
+      "kind": "tip",
+      "text": "On a hot summer night, light bedding and a cool shower in the evening help."
+    },
+    {
+      "id": "r-125",
+      "kind": "tip",
+      "text": "In a cold bedroom it's better to use a warmer blanket than to overheat the room."
+    },
+    {
+      "id": "r-126",
+      "kind": "tip",
+      "text": "Don't work on deadlines at night without a need: the same work often goes faster in the morning."
+    },
+    {
+      "id": "r-127",
+      "kind": "tip",
+      "text": "If you nap, set an alarm so that a short rest doesn't turn into a long one."
+    },
+    {
+      "id": "r-128",
+      "kind": "tip",
+      "text": "Keep a short diary: note what you did before a good night, so you can repeat it."
+    },
+    {
+      "id": "r-129",
+      "kind": "tip",
+      "text": "When you've been using a mouse for a long time, shake your hands out and stretch your fingers once an hour."
+    },
+    {
+      "id": "r-130",
+      "kind": "tip",
+      "text": "Train your wits: a crossword, chess or a puzzle is a pleasant break for the mind."
+    },
+    {
+      "id": "r-131",
+      "kind": "tip",
+      "text": "Make a list of free pleasures and choose from it on an empty evening."
+    },
+    {
+      "id": "r-132",
+      "kind": "tip",
+      "text": "Postpone an important decision if you're hungry or very tired."
+    },
+    {
+      "id": "r-133",
+      "kind": "tip",
+      "text": "Get good daylight during the day: open the curtains and sit closer to the window."
+    },
+    {
+      "id": "r-134",
+      "kind": "tip",
+      "text": "Visit older relatives: a short conversation matters more than it seems."
+    },
+    {
+      "id": "r-135",
+      "kind": "tip",
+      "text": "Every few months, check that backups of your important photos exist: peace of mind is also health."
+    },
+    {
+      "id": "r-136",
+      "kind": "tip",
+      "text": "Brew a caffeine-free herbal tea when you want something warm in the evening."
+    },
+    {
+      "id": "r-137",
+      "kind": "tip",
+      "text": "After work, change into something comfortable at home: a simple signal that the working day is over."
+    },
+    {
+      "id": "r-138",
+      "kind": "tip",
+      "text": "Take a new route home: a bit of novelty refreshes the mind."
+    },
+    {
+      "id": "r-139",
+      "kind": "tip",
+      "text": "Keep a glass of water by the bed if your mouth often gets dry at night."
+    },
+    {
+      "id": "r-140",
+      "kind": "tip",
+      "text": "Make your bed in the morning: one small finished task sets the tone for the day."
+    },
+    {
+      "id": "r-141",
+      "kind": "tip",
+      "text": "Walk to lunch if a café or canteen is nearby."
+    },
+    {
+      "id": "r-142",
+      "kind": "tip",
+      "text": "During an ad break or a pause in a series, get up and walk around the apartment."
+    },
+    {
+      "id": "r-143",
+      "kind": "tip",
+      "text": "Wear a comfortable backpack with the straps tightened and the weight close to your back."
+    },
+    {
+      "id": "r-144",
+      "kind": "tip",
+      "text": "When reading from your phone for a long time, hold it with both hands and change your position."
+    },
+    {
+      "id": "r-145",
+      "kind": "tip",
+      "text": "Before a long period of sitting on a journey, wear loose clothes that don't pinch."
+    },
+    {
+      "id": "r-146",
+      "kind": "tip",
+      "text": "Start the week with one simple health goal, not ten."
+    },
+    {
+      "id": "r-147",
+      "kind": "tip",
+      "text": "Put a walk in your calendar like any other meeting, so it's harder to postpone."
+    },
+    {
+      "id": "r-148",
+      "kind": "tip",
+      "text": "Make a habit of checking the fridge once a week and eating what will spoil soon."
+    },
+    {
+      "id": "r-149",
+      "kind": "tip",
+      "text": "Cook grains in advance: reheating is simpler than cooking from scratch every time."
+    },
+    {
+      "id": "r-150",
+      "kind": "tip",
+      "text": "When ordering food, add a vegetable dish: it's easy and goes unnoticed."
+    },
+    {
+      "id": "r-151",
+      "kind": "tip",
+      "text": "Room-temperature water by the desk is drunk more willingly than you might think."
+    },
+    {
+      "id": "r-152",
+      "kind": "tip",
+      "text": "Cook a soup for two days: hot food warms you and keeps you full."
+    },
+    {
+      "id": "r-153",
+      "kind": "tip",
+      "text": "After training, rehydrate and eat something with protein and carbohydrates."
+    },
+    {
+      "id": "r-154",
+      "kind": "tip",
+      "text": "Don't train with a fever: give your body time to recover."
+    },
+    {
+      "id": "r-155",
+      "kind": "tip",
+      "text": "In the garden or the vegetable patch, change your position and don't stay bent over for long."
+    },
+    {
+      "id": "r-156",
+      "kind": "tip",
+      "text": "Wear gloves when cleaning with detergents: your hands will thank you."
+    },
+    {
+      "id": "r-157",
+      "kind": "tip",
+      "text": "Moisturize your hands after washing them, especially in winter."
+    },
+    {
+      "id": "r-158",
+      "kind": "tip",
+      "text": "Don't peel off calluses and scabs: they heal more slowly and can become infected."
+    },
+    {
+      "id": "r-159",
+      "kind": "tip",
+      "text": "Take care of your ears in the cold: a hat or a headband is never unnecessary."
+    },
+    {
+      "id": "r-160",
+      "kind": "tip",
+      "text": "If your feet get wet, change your shoes and warm your feet up."
+    },
+    {
+      "id": "r-161",
+      "kind": "tip",
+      "text": "Sit down to eat rather than snacking on the go: your body has time to \"notice\" the food."
+    },
+    {
+      "id": "r-162",
+      "kind": "tip",
+      "text": "Before bed, write down what you'll start the morning with, and leave that thought until tomorrow."
+    },
+    {
+      "id": "r-163",
+      "kind": "tip",
+      "text": "Set up a corner at home where it's pleasant to rest without a screen."
+    },
+    {
+      "id": "r-164",
+      "kind": "tip",
+      "text": "Hug a loved one if they enjoy it: a warm touch calms you both."
+    },
+    {
+      "id": "r-165",
+      "kind": "tip",
+      "text": "Laugh at something good: put on a favorite comedy or recall a funny moment."
+    },
+    {
+      "id": "r-166",
+      "kind": "tip",
+      "text": "Allow yourself to do something \"imperfectly\": done is better than postponed."
+    },
+    {
+      "id": "r-167",
+      "kind": "tip",
+      "text": "When hurt or anger takes over, try a quick walk before you respond."
+    },
+    {
+      "id": "r-168",
+      "kind": "tip",
+      "text": "Give 15 minutes to a hobby even on a busy day."
+    },
+    {
+      "id": "r-169",
+      "kind": "tip",
+      "text": "Choose one evening a week without social media and notice how you feel."
+    },
+    {
+      "id": "r-170",
+      "kind": "tip",
+      "text": "When someone close to you is upset, ask how you can help instead of giving advice straight away."
+    },
+    {
+      "id": "r-171",
+      "kind": "tip",
+      "text": "Make one playlist for calm and a separate one for energy."
+    },
+    {
+      "id": "r-172",
+      "kind": "tip",
+      "text": "At the end of the week, write down one thing you'd like to repeat."
+    },
+    {
+      "id": "r-173",
+      "kind": "tip",
+      "text": "If work is taking over your weekends, agree with yourself on a specific time when you are offline."
+    },
+    {
+      "id": "r-174",
+      "kind": "tip",
+      "text": "Learn to cook one new healthy dish this month."
+    },
+    {
+      "id": "r-175",
+      "kind": "tip",
+      "text": "Give yourself a morning without rushing at least once a week."
+    },
+    {
+      "id": "r-176",
+      "kind": "tip",
+      "text": "Take a light snack on a long trip, so you don't grab whatever comes first."
+    },
+    {
+      "id": "r-177",
+      "kind": "tip",
+      "text": "Choose comfortable headphones, not just nice-looking ones, if you wear them for hours."
+    },
+    {
+      "id": "r-178",
+      "kind": "tip",
+      "text": "Go through your shoes once a season: a worn sole changes the way you walk."
+    },
+    {
+      "id": "r-179",
+      "kind": "tip",
+      "text": "Check that the height of your kitchen counter is comfortable when you cook for a long time."
+    },
+    {
+      "id": "r-180",
+      "kind": "tip",
+      "text": "Keep heavy things at waist level so you don't have to reach or bend down with a load."
+    },
+    {
+      "id": "r-181",
+      "kind": "tip",
+      "text": "When you sit on the sofa with a laptop, put a cushion behind your back."
+    },
+    {
+      "id": "r-182",
+      "kind": "tip",
+      "text": "Don't hold the phone between your shoulder and ear: use earphones or speakerphone."
+    },
+    {
+      "id": "r-183",
+      "kind": "fact",
+      "text": "The body's longest nerve is the sciatic nerve: it runs from the lower back down to the foot."
+    },
+    {
+      "id": "r-184",
+      "kind": "fact",
+      "text": "The heart has its own system that sets the rhythm, so it beats without conscious commands."
+    },
+    {
+      "id": "r-185",
+      "kind": "fact",
+      "text": "The left lung is slightly smaller than the right, because the heart sits beside it."
+    },
+    {
+      "id": "r-186",
+      "kind": "fact",
+      "text": "At rest, blood makes one full circuit of the body in about a minute."
+    },
+    {
+      "id": "r-187",
+      "kind": "fact",
+      "text": "The most common blood group in the world is O positive."
+    },
+    {
+      "id": "r-188",
+      "kind": "fact",
+      "text": "The human eye has two main types of photoreceptors: rods for dim light and cones for color."
+    },
+    {
+      "id": "r-189",
+      "kind": "fact",
+      "text": "The retina has a \"blind spot\" where the optic nerve exits, and the brain fills in that area itself."
+    },
+    {
+      "id": "r-190",
+      "kind": "fact",
+      "text": "The brain receives an upside-down image from the retina and interprets it \"the right way up\" by itself."
+    },
+    {
+      "id": "r-191",
+      "kind": "fact",
+      "text": "About one in twelve men of European descent has a color vision deficiency, while among women it is rare."
+    },
+    {
+      "id": "r-192",
+      "kind": "fact",
+      "text": "Earwax protects the ear canal and usually comes out on its own."
+    },
+    {
+      "id": "r-193",
+      "kind": "fact",
+      "text": "Smell and taste work closely together: with a blocked nose, food tastes bland."
+    },
+    {
+      "id": "r-194",
+      "kind": "fact",
+      "text": "People distinguish five basic tastes: sweet, salty, sour, bitter and umami."
+    },
+    {
+      "id": "r-195",
+      "kind": "fact",
+      "text": "Umami was described by the Japanese chemist Kikunae Ikeda in the early 20th century."
+    },
+    {
+      "id": "r-196",
+      "kind": "fact",
+      "text": "The tongue map with \"taste zones\" is a myth: different tastes are felt across the whole tongue."
+    },
+    {
+      "id": "r-197",
+      "kind": "fact",
+      "text": "The claim that humans use only 10% of their brain is a myth: different parts of the brain are active."
+    },
+    {
+      "id": "r-198",
+      "kind": "fact",
+      "text": "Reading in dim light tires the eyes, but it does not damage them permanently."
+    },
+    {
+      "id": "r-199",
+      "kind": "fact",
+      "text": "The stomach is lined with mucus that protects its walls from its own acid."
+    },
+    {
+      "id": "r-200",
+      "kind": "fact",
+      "text": "In adults the small intestine is several meters long and absorbs most nutrients."
+    },
+    {
+      "id": "r-201",
+      "kind": "fact",
+      "text": "The liver produces bile, and the gallbladder only stores it."
+    },
+    {
+      "id": "r-202",
+      "kind": "fact",
+      "text": "The pancreas produces insulin, which helps cells take up glucose."
+    },
+    {
+      "id": "r-203",
+      "kind": "fact",
+      "text": "The thyroid gland affects the rate of metabolism, and it needs iodine to work."
+    },
+    {
+      "id": "r-204",
+      "kind": "fact",
+      "text": "Calcium is needed not only for bones but also for muscles and nerves."
+    },
+    {
+      "id": "r-205",
+      "kind": "fact",
+      "text": "Humans can't synthesize vitamin C, so they must get it from food."
+    },
+    {
+      "id": "r-206",
+      "kind": "fact",
+      "text": "Scurvy, the sailors' disease of the past, is caused by a lack of vitamin C."
+    },
+    {
+      "id": "r-207",
+      "kind": "fact",
+      "text": "Fiber isn't digested by our enzymes, but it feeds the beneficial bacteria in the gut."
+    },
+    {
+      "id": "r-208",
+      "kind": "fact",
+      "text": "Carrots are good for the eyes because of beta-carotene, but they don't give you \"night vision\"."
+    },
+    {
+      "id": "r-209",
+      "kind": "fact",
+      "text": "Chocolate contains caffeine and theobromine, and dark chocolate has more of them than milk chocolate."
+    },
+    {
+      "id": "r-210",
+      "kind": "fact",
+      "text": "Green and black tea are made from the leaves of the same plant; the difference is in the processing."
+    },
+    {
+      "id": "r-211",
+      "kind": "fact",
+      "text": "An apple floats in water because a noticeable part of its volume is air."
+    },
+    {
+      "id": "r-212",
+      "kind": "fact",
+      "text": "Botanically, peanuts are a legume, not a nut."
+    },
+    {
+      "id": "r-213",
+      "kind": "fact",
+      "text": "Botanically, a tomato is a berry."
+    },
+    {
+      "id": "r-214",
+      "kind": "fact",
+      "text": "Kiwi contains a lot of vitamin C — no less than an orange of the same weight."
+    },
+    {
+      "id": "r-215",
+      "kind": "fact",
+      "text": "Iodine began to be added to salt to prevent goiter and developmental disorders in children."
+    },
+    {
+      "id": "r-216",
+      "kind": "fact",
+      "text": "Pasteurization is named after Louis Pasteur, who studied microorganisms in the 19th century."
+    },
+    {
+      "id": "r-217",
+      "kind": "fact",
+      "text": "The Hungarian physician Ignaz Semmelweis showed in the mid-19th century that hand washing by doctors saves lives."
+    },
+    {
+      "id": "r-218",
+      "kind": "fact",
+      "text": "The stethoscope was invented by the French physician René Laennec in 1816."
+    },
+    {
+      "id": "r-219",
+      "kind": "fact",
+      "text": "The first vaccine, against smallpox, was proposed by Edward Jenner in 1796."
+    },
+    {
+      "id": "r-220",
+      "kind": "fact",
+      "text": "Insulin was used successfully to treat a human for the first time in 1922."
+    },
+    {
+      "id": "r-221",
+      "kind": "fact",
+      "text": "Mykola Amosov was one of the pioneers of heart surgery in Ukraine and wrote a great deal about a healthy lifestyle."
+    },
+    {
+      "id": "r-222",
+      "kind": "fact",
+      "text": "Ilya Mechnikov, born in the Kharkiv region, received the Nobel Prize in 1908 for his research on immunity."
+    },
+    {
+      "id": "r-223",
+      "kind": "fact",
+      "text": "Selman Waksman, born in Ukraine, received the Nobel Prize for the discovery of streptomycin."
+    },
+    {
+      "id": "r-224",
+      "kind": "fact",
+      "text": "The first successful human heart transplant was performed in 1967 in South Africa."
+    },
+    {
+      "id": "r-225",
+      "kind": "fact",
+      "text": "The double-helix structure of DNA was described in 1953."
+    },
+    {
+      "id": "r-226",
+      "kind": "fact",
+      "text": "Blood groups were discovered by Karl Landsteiner in the early 20th century."
+    },
+    {
+      "id": "r-227",
+      "kind": "fact",
+      "text": "World Health Day is celebrated on 7 April."
+    },
+    {
+      "id": "r-228",
+      "kind": "fact",
+      "text": "World Sleep Day falls on the Friday before the spring equinox."
+    },
+    {
+      "id": "r-229",
+      "kind": "fact",
+      "text": "Plants have daily rhythms too: some flowers open and close at certain times of day."
+    },
+    {
+      "id": "r-230",
+      "kind": "fact",
+      "text": "Carl Linnaeus proposed a \"flower clock\": by which flowers are open, you can roughly guess the time of day."
+    },
+    {
+      "id": "r-231",
+      "kind": "fact",
+      "text": "Bees sense the time of day and visit flowers when they offer nectar."
+    },
+    {
+      "id": "r-232",
+      "kind": "fact",
+      "text": "Cyanobacteria are among the simplest organisms with their own biological clock."
+    },
+    {
+      "id": "r-233",
+      "kind": "fact",
+      "text": "Adrenaline speeds up the heartbeat within seconds and prepares the body to act."
+    },
+    {
+      "id": "r-234",
+      "kind": "fact",
+      "text": "After a meal, part of the blood is directed to the digestive system."
+    },
+    {
+      "id": "r-235",
+      "kind": "fact",
+      "text": "A healthy person's body temperature varies by about half a degree or a bit more over the day."
+    },
+    {
+      "id": "r-236",
+      "kind": "fact",
+      "text": "In the evening body temperature is usually a little higher than in the early morning."
+    },
+    {
+      "id": "r-237",
+      "kind": "fact",
+      "text": "For many people, muscle strength and reaction speed are best in the second half of the day."
+    },
+    {
+      "id": "r-238",
+      "kind": "fact",
+      "text": "The afternoon dip in alertness after lunch happens even to people who eat no heavy food."
+    },
+    {
+      "id": "r-239",
+      "kind": "fact",
+      "text": "The deepest sleep is hard to interrupt: a person woken from it is disoriented for a few minutes."
+    },
+    {
+      "id": "r-240",
+      "kind": "fact",
+      "text": "The waking threshold differs between sleep stages."
+    },
+    {
+      "id": "r-241",
+      "kind": "fact",
+      "text": "One's own name can wake a person faster than other words of the same loudness."
+    },
+    {
+      "id": "r-242",
+      "kind": "fact",
+      "text": "Hearing doesn't switch off completely during sleep: the brain keeps processing sounds."
+    },
+    {
+      "id": "r-243",
+      "kind": "fact",
+      "text": "Night terrors in children differ from nightmares: the child usually doesn't remember them."
+    },
+    {
+      "id": "r-244",
+      "kind": "fact",
+      "text": "Most people dream in color."
+    },
+    {
+      "id": "r-245",
+      "kind": "fact",
+      "text": "People who are blind from birth have dreams with sounds, touch and smells."
+    },
+    {
+      "id": "r-246",
+      "kind": "fact",
+      "text": "Lucid dreams are dreams in which the person realizes they are asleep."
+    },
+    {
+      "id": "r-247",
+      "kind": "fact",
+      "text": "During REM sleep breathing and heart rate are less steady than in deep sleep."
+    },
+    {
+      "id": "r-248",
+      "kind": "fact",
+      "text": "Infants spend a much larger share of time in REM sleep than adults do."
+    },
+    {
+      "id": "r-249",
+      "kind": "fact",
+      "text": "In adults, the length of sleep often decreases slightly with age."
+    },
+    {
+      "id": "r-250",
+      "kind": "fact",
+      "text": "Sensitivity to caffeine can increase with age, while its clearance slows down."
+    },
+    {
+      "id": "r-251",
+      "kind": "fact",
+      "text": "During pregnancy sleep often becomes fragmented, especially in the later months."
+    },
+    {
+      "id": "r-252",
+      "kind": "fact",
+      "text": "Pain worsens sleep, and sleep loss increases sensitivity to pain."
+    },
+    {
+      "id": "r-253",
+      "kind": "fact",
+      "text": "Physical exercise usually increases the share of deep sleep."
+    },
+    {
+      "id": "r-254",
+      "kind": "fact",
+      "text": "During sleep the brain sorts through memories: it strengthens some and weakens others."
+    },
+    {
+      "id": "r-255",
+      "kind": "fact",
+      "text": "A short nap after learning can also help you remember the material."
+    },
+    {
+      "id": "r-256",
+      "kind": "fact",
+      "text": "The saying \"the morning is wiser than the evening\" has a basis: after sleep, decisions often come more easily."
+    },
+    {
+      "id": "r-257",
+      "kind": "fact",
+      "text": "The chemist Kekulé recounted that the idea of the ring structure of benzene came to him in a half-sleep."
+    },
+    {
+      "id": "r-258",
+      "kind": "fact",
+      "text": "Paul McCartney said the melody of \"Yesterday\" came to him in a dream."
+    },
+    {
+      "id": "r-259",
+      "kind": "fact",
+      "text": "A giraffe is born already about two meters tall."
+    },
+    {
+      "id": "r-260",
+      "kind": "fact",
+      "text": "A blue whale's heart can weigh more than 150 kilograms — about as much as two adults."
+    },
+    {
+      "id": "r-261",
+      "kind": "fact",
+      "text": "An octopus has three hearts."
+    },
+    {
+      "id": "r-262",
+      "kind": "fact",
+      "text": "Octopus blood is blue because it contains copper rather than iron."
+    },
+    {
+      "id": "r-263",
+      "kind": "fact",
+      "text": "Koalas have fingerprints very similar to human ones."
+    },
+    {
+      "id": "r-264",
+      "kind": "fact",
+      "text": "Sea otters hold a stone to break open shellfish."
+    },
+    {
+      "id": "r-265",
+      "kind": "fact",
+      "text": "Elephants recognize themselves in a mirror."
+    },
+    {
+      "id": "r-266",
+      "kind": "fact",
+      "text": "Crows can use tools and remember human faces."
+    },
+    {
+      "id": "r-267",
+      "kind": "fact",
+      "text": "Dolphins recognize each other by personal whistle \"names\"."
+    },
+    {
+      "id": "r-268",
+      "kind": "fact",
+      "text": "Bees tell their hive mates where nectar is by \"dancing\"."
+    },
+    {
+      "id": "r-269",
+      "kind": "fact",
+      "text": "A polar bear's fur isn't white: the hairs are transparent and the skin underneath is dark."
+    },
+    {
+      "id": "r-270",
+      "kind": "fact",
+      "text": "Ruminants have stomachs with several chambers."
+    },
+    {
+      "id": "r-271",
+      "kind": "fact",
+      "text": "Sharks appeared on Earth before trees did."
+    },
+    {
+      "id": "r-272",
+      "kind": "fact",
+      "text": "Ants carry loads together that are many times heavier than each of them."
+    },
+    {
+      "id": "r-273",
+      "kind": "fact",
+      "text": "Some turtles live for more than a hundred years."
+    },
+    {
+      "id": "r-274",
+      "kind": "fact",
+      "text": "Butterflies taste with their feet."
+    },
+    {
+      "id": "r-275",
+      "kind": "fact",
+      "text": "Owls can't move their eyes in their sockets, so they turn their heads instead."
+    },
+    {
+      "id": "r-276",
+      "kind": "fact",
+      "text": "Frogs don't drink water through their mouths in the usual sense: they absorb it through their skin."
+    },
+    {
+      "id": "r-277",
+      "kind": "fact",
+      "text": "Emperor penguins sleep huddled together in tight groups to keep warm."
+    },
+    {
+      "id": "r-278",
+      "kind": "fact",
+      "text": "Some migratory birds sleep far less than usual during migration season."
+    },
+    {
+      "id": "r-279",
+      "kind": "fact",
+      "text": "Most fish have no eyelids, so they sleep with their eyes open."
+    },
+    {
+      "id": "r-280",
+      "kind": "fact",
+      "text": "Squirrels store food for winter and often forget some of their caches, so new trees grow."
+    },
+    {
+      "id": "r-281",
+      "kind": "fact",
+      "text": "Seahorses hold on to seaweed with their tails so they aren't carried away while they rest."
+    },
+    {
+      "id": "r-282",
+      "kind": "fact",
+      "text": "Dolphins give birth to calves that can swim right away."
+    },
+    {
+      "id": "r-283",
+      "kind": "fact",
+      "text": "The smallest mammals by weight are the bumblebee bat and the Kitti's hog-nosed bat — both weigh about two grams."
+    },
+    {
+      "id": "r-284",
+      "kind": "fact",
+      "text": "Cats can't taste sweetness."
+    },
+    {
+      "id": "r-285",
+      "kind": "fact",
+      "text": "Dogs have dozens of times more smell receptors than humans."
+    },
+    {
+      "id": "r-286",
+      "kind": "fact",
+      "text": "A snail can enter a long dormant state to wait out a drought."
+    },
+    {
+      "id": "r-287",
+      "kind": "fact",
+      "text": "Even mild thirst can already affect attention and mood."
+    },
+    {
+      "id": "r-288",
+      "kind": "fact",
+      "text": "Fluoride in toothpaste helps strengthen tooth enamel and prevent cavities."
+    },
+    {
+      "id": "r-289",
+      "kind": "fact",
+      "text": "The outer layer of skin is completely renewed in about a month."
+    },
+    {
+      "id": "r-290",
+      "kind": "fact",
+      "text": "The most common cause of colds and coughs in autumn is viruses, not cold weather in itself."
+    },
+    {
+      "id": "r-291",
+      "kind": "fact",
+      "text": "The \"pins and needles\" feeling in a numb leg appears when the nerve starts conducting signals normally again."
+    },
+    {
+      "id": "r-292",
+      "kind": "fact",
+      "text": "When swimming, the water supports the body, and the load on the joints is much lower."
+    },
+    {
+      "id": "r-293",
+      "kind": "fact",
+      "text": "Regular reading and learning new skills support memory and attention at any age."
+    },
+    {
+      "id": "r-294",
+      "kind": "fact",
+      "text": "You can get sunburned on a cloudy day too: ultraviolet light passes through clouds."
+    },
+    {
+      "id": "r-295",
+      "kind": "fact",
+      "text": "Snow and water reflect sunlight and increase the effect of ultraviolet light."
+    },
+    {
+      "id": "r-296",
+      "kind": "fact",
+      "text": "Eye color depends mainly on the amount of the pigment melanin in the iris."
+    },
+    {
+      "id": "r-297",
+      "kind": "fact",
+      "text": "Fingers wrinkle in water because of a nervous system reaction, not simply because the skin swells."
+    },
+    {
+      "id": "r-298",
+      "kind": "fact",
+      "text": "Stress can show up in the body: tense shoulders, headaches or digestive problems."
+    },
+    {
+      "id": "r-299",
+      "kind": "fact",
+      "text": "A loved one's touch and a hug can reduce the feeling of tension."
+    }
+  ]
+}

@@ -57,7 +57,8 @@ sleep-tracker/
 │   ├── ARCHITECTURE.md, ARCHITECTURE_ua.md   this document
 │   └── ROADMAP.md             plans: watch integration, internet tips feed, other ideas
 ├── feed/
-│   └── tips.json              internet tips feed (Ukrainian), read from main on GitHub
+│   ├── tips.json              internet tips feed (Ukrainian, 299 tips), read from main on GitHub
+│   └── tips.en.json           internet tips feed (English, same IDs), read from main on GitHub
 ├── harness/                   browser test bench (not part of the app)
 │   ├── build.sh               bundles the bench with esbuild
 │   ├── index.html, entry.tsx  the app running in the browser
@@ -169,7 +170,7 @@ Dependencies point downwards only. `domain`, `data`, `tips` and `integrations` m
 | `src/screens/` | Screens and the entry sheet |
 | `plugins/withLocalizedNames.js` | Expo config plugin: app and widget names in the phone's launcher, in English (`values/`) and Ukrainian (`values-uk/`) |
 | `tests/` | Automated tests (`tsx --test`) |
-| `feed/tips.json` | Internet tips feed in Ukrainian (read from `main` on GitHub) |
+| `feed/tips.json`, `feed/tips.en.json` | Internet tips feeds in Ukrainian and English, with the same IDs (read from `main` on GitHub) |
 | `harness/` | Browser test bench: React Native imitated on the DOM, Playwright scenarios; `?lang=en` runs it in English |
 | `tools/make_icons.py` | Generator for the app icon, Android adaptive icon and splash screen |
 
@@ -265,7 +266,7 @@ The app has two interface languages: Ukrainian and English.
 - `src/tips/rotation.ts` divides the time into two-hour slots by **local time**; the slot number picks the tip. The choice is **deterministic** (`seededShuffle`): after an app restart the tip is the same, within one cycle each tip is shown exactly once, and the same tip doesn't repeat twice in a row at the cycle boundary.
 - `useCurrentTip` (`src/state/useTip.ts`) loads the list, sets a timer for the start of the next slot, and recomputes the tip when the app returns to the screen. The pool is keyed by language: switching the language doesn't mix texts.
 - **Built-in tips** (391): `localTips.ts`, `extraTips.ts`, `moreTips.ts` (Ukrainian). `englishTips.ts` maps the same IDs to English texts. `localized.ts` returns the set for the current language.
-- **Internet feed:** `feed/tips.json` (Ukrainian, 299 tips) is read from `main` on GitHub once a day and cached in the database per language (`tips.remote.cache.v1` for Ukrainian). `TIPS_FEED_URLS` in `src/config/features.ts` holds the address per language; the English address is empty, so the English app shows built-in tips only, and the internet-tips switch is hidden.
+- **Internet feeds:** `feed/tips.json` (Ukrainian) and `feed/tips.en.json` (English), 299 tips each, with the same IDs. The app reads the feed for its language from `main` on GitHub once a day and caches it in the database under a separate key per language (`tips.remote.cache.v1` for Ukrainian, `tips.remote.cache.v1.en` for English). `TIPS_FEED_URLS` in `src/config/features.ts` holds the address per language. Until the branch is merged into `main`, the feed address returns an error: the app then shows the built-in tips and the cache, nothing breaks.
 - Sources (`TipsProvider`) are tried in order through `FallbackTipsProvider`: internet feed (if enabled) → built-in set.
 - The feed format and the validation rules are in [ROADMAP.md](ROADMAP.md#2-поради-й-факти-з-інтернету).
 
@@ -345,6 +346,6 @@ The interface was also checked in the browser bench, which replaces React Native
 - **One record per day per source.** Several sleeps in one day (night + nap) are not stored separately — enter the total.
 - **Maximum 24 hours** per record; the sleep goal is from 4 to 12 hours in 15-minute steps.
 - **Android's automatic backup.** It has not been verified whether Android saves and restores the app's data from its own APK, so don't rely on it — use your own text backup.
-- **English internet tips do not exist yet.** The English app uses built-in tips only.
+- **The English feed goes live after the merge.** Until `feed/tips.en.json` is in `main`, the English app shows built-in tips and the last cache, and "Refresh now" reports an error.
 - **Widget picker names follow the phone language**, not the in-app setting (by Android's design).
 - **Not checked on a real device for 1.4.0.** See the "Checks" section above and [APK.md](APK.md).

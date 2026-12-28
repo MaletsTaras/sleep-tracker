@@ -14,7 +14,7 @@ Branch: `feature/v1.4.0-language`.
 
 ### Changed
 - The "Watch" source label is taken from the translation dictionary.
-- Internet tips keep a separate cache for each language. The English tips feed does not exist yet, so the internet-tips settings are hidden in English.
+- Internet tips: a separate cache for each language, and an English tips feed (`feed/tips.en.json`, 299 tips with the same IDs as the Ukrainian feed). The English feed goes live after the branch is merged into `main`.
 
 ### Fixed
 - History rows: the bedtime/wake-up line wraps instead of being cut off on narrow screens.
