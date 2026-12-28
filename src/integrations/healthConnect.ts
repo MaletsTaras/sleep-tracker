@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import type { SleepSource } from './types';
 
 /**
@@ -18,7 +19,10 @@ import type { SleepSource } from './types';
  */
 export const healthConnectSource: SleepSource = {
   id: 'watch',
-  label: 'Годинник (Health Connect)',
+  /** Мітка беремо з поточного словника, а не фіксуємо тут, щоб вона слідувала за мовою. */
+  get label() {
+    return tr().sources.watch;
+  },
 
   async getAvailability() {
     return 'unavailable';
