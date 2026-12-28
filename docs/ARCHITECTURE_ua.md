@@ -7,20 +7,21 @@
 **Зміст**
 
 1. [Принципи](#принципи)
-2. [Шари й залежності](#шари-й-залежності)
-3. [Модель даних](#модель-даних)
-4. [База даних і міграції](#база-даних-і-міграції)
-5. [Статистика: що як рахується](#статистика-що-як-рахується)
-6. [Оцінка засинання](#оцінка-засинання)
-7. [Нагадування](#нагадування)
-8. [Мови](#мови)
-9. [Поради](#поради)
-10. [Резервна копія](#резервна-копія)
-11. [Інтерфейс](#інтерфейс)
-12. [Віджети](#віджети)
-13. [Як додати…](#як-додати)
-14. [Перевірки](#перевірки)
-15. [Відомі обмеження](#відомі-обмеження)
+2. [Структура проєкту](#структура-проєкту)
+3. [Шари й залежності](#шари-й-залежності)
+4. [Модель даних](#модель-даних)
+5. [База даних і міграції](#база-даних-і-міграції)
+6. [Статистика: що як рахується](#статистика-що-як-рахується)
+7. [Оцінка засинання](#оцінка-засинання)
+8. [Нагадування](#нагадування)
+9. [Мови](#мови)
+10. [Поради](#поради)
+11. [Резервна копія](#резервна-копія)
+12. [Інтерфейс](#інтерфейс)
+13. [Віджети](#віджети)
+14. [Як додати…](#як-додати)
+15. [Перевірки](#перевірки)
+16. [Відомі обмеження](#відомі-обмеження)
 
 ---
 
@@ -31,6 +32,100 @@
 3. **Майбутнє підключається через інтерфейси й перемикачі.** Годинник — це `SleepSource`, поради — `TipsProvider`, увімкнення — `src/config/features.ts`.
 4. **Усе, що можна перевірити без телефона, перевіряється автотестами** — зокрема SQL: тести запускають ті самі запити на справжньому SQLite (вбудований у Node модуль `node:sqlite`).
 5. **Дві мови, одне джерело істини.** Увесь текст для користувача лежить у словниках `src/i18n/uk.ts` і `src/i18n/en.ts`. Тип словника беруть з українського, тож відсутній англійський рядок — помилка перевірки типів. Ніщо не залежить від `Intl` чи мови пристрою: назви місяців і днів тижня та форми множини написані вручну, тому відмінності `Intl` на Android не мають значення.
+
+---
+
+## Структура проєкту
+
+Описано лише те, що потрібно для розробки. Вихідні збірки (`node_modules/`, `harness/dist/`, `harness/shots/`, `.expo/`, згенеровані папки `android/` і `ios/`) до репозиторію не входять.
+
+```
+sleep-tracker/
+├── App.tsx                    вхід: шрифти, заставка, база, провайдери, екран помилки запуску
+├── index.ts                   точка входу Expo
+├── app.json                   назва й версія застосунку, іконки, плагіни, опис віджетів
+├── eas.json                   профілі збірки EAS (preview = APK, development = dev-клієнт)
+├── package.json               скрипти: test, typecheck, build:apk, doctor, fix-versions
+├── tsconfig.json              налаштування TypeScript (strict)
+├── CHANGELOG.md               історія версій (англійською)
+├── README.md                  огляд проєкту (для користувачів і відвідувачів)
+├── LICENSE
+├── .gitignore
+├── assets/                    іконка застосунку, адаптивна іконка, заставка, іконка сповіщень; шрифти в fonts/ (Inter, SIL OFL)
+├── docs/                      документація для розробників (індекс: docs/README.md)
+│   ├── APK.md, APK_ua.md      збірка й встановлення APK
+│   ├── ARCHITECTURE.md, ARCHITECTURE_ua.md   цей документ
+│   └── ROADMAP.md             плани: підключення годинника, стрічка порад з інтернету, інші ідеї
+├── feed/
+│   └── tips.json              стрічка порад з інтернету (українська), читається з main на GitHub
+├── harness/                   тестовий стенд у браузері (не є частиною застосунку)
+│   ├── build.sh               збирає стенд через esbuild
+│   ├── index.html, entry.tsx  застосунок, запущений у браузері
+│   ├── widgets.tsx            прев’ю віджетів на головному екрані
+│   ├── lib.cjs                допоміжні функції Playwright (відкрити сторінку, знімок екрана)
+│   ├── scenarios*.cjs         сценарії в браузері (8 файлів)
+│   ├── demo-check.cjs, narrow2.cjs   додаткові перевірки (демо-дані, вузькі екрани)
+│   ├── shim/                  імітації react-native, віджетів, сповіщень, expo-localization, svg
+│   └── README.md
+├── plugins/
+│   └── withLocalizedNames.js  плагін Expo: назви застосунку й віджетів у списку телефона, англійською й українською
+├── tools/
+│   └── make_icons.py          генерує іконку застосунку, адаптивну іконку й заставку
+├── tests/                     автотести (запускаються через tsx --test)
+│   ├── *.test.ts              18 файлів: домен, база, поради, віджети, переклади
+│   └── helpers/nodeSqlite.ts  SQLite для тестів (node:sqlite)
+└── src/
+    ├── config/features.ts     перемикачі можливостей і адреси стрічок порад за мовою
+    ├── i18n/                  мови: index.ts (tr, setLanguage, resolveLanguage), uk.ts, en.ts, plural.ts, device.ts
+    ├── domain/                чиста логіка, без React і Expo
+    │   ├── types.ts           типи даних і налаштування за замовчуванням
+    │   ├── dates.ts, format.ts, sleepTimes.ts, timeStats.ts
+    │   ├── stats.ts, streaks.ts, latency.ts, heatmap.ts, chartScale.ts, wheel.ts
+    │   ├── reminders.ts, settings.ts, backup.ts, demo.ts, random.ts
+    ├── data/                  зберігання
+    │   ├── repository.ts      інтерфейс SleepRepository
+    │   ├── sqliteRepository.ts, memoryRepository.ts   реалізації (телефон / тести)
+    │   ├── migrations.ts      зміни схеми бази (лише додавати в кінець)
+    │   ├── openDatabase.ts    єдиний файл, що імпортує expo-sqlite
+    │   └── sqlExecutor.ts     обгортка SQL з п’яти методів
+    ├── integrations/          зв’язки з іншими джерелами й сервісами
+    │   ├── types.ts           інтерфейс SleepSource
+    │   ├── sync.ts, registry.ts
+    │   ├── healthConnect.ts   джерело «Годинник» (заготовка, вимкнено)
+    │   └── notifications.ts   нагадування через expo-notifications
+    ├── tips/                  поради й факти
+    │   ├── localTips.ts, extraTips.ts, moreTips.ts   вбудований український набір
+    │   ├── englishTips.ts     англійські тексти з тими самими id
+    │   ├── localized.ts       поради й стрічка за мовою
+    │   ├── remote.ts          інтернет-стрічка з кешем
+    │   ├── provider.ts        запасний варіант між джерелами
+    │   ├── rotation.ts        вибір поради кожні 2 години
+    │   └── types.ts
+    ├── state/                 стан застосунку
+    │   ├── AppContext.tsx     дані й дії для всього застосунку
+    │   ├── selectors.ts, chartData.ts   дані, підготовлені для екранів і графіків
+    │   ├── useTip.ts, useRemoteTips.ts, useReminders.ts, useWidgets.ts
+    │   ├── useToday.ts, useDemoControls.ts
+    ├── screens/               екрани
+    │   ├── Root.tsx           навігація, листок сторінок, кнопка «Назад»
+    │   ├── TodayScreen.tsx, StatsScreen.tsx, HistoryScreen.tsx, SettingsScreen.tsx
+    │   ├── EntrySheet.tsx     аркуш запису сну
+    │   ├── LatencyPanel.tsx, RemindersGroup.tsx
+    ├── ui/                    компоненти в стилі iOS
+    │   ├── TabBar.tsx, Pager.tsx, ModePager.tsx, Sheet.tsx, Toast.tsx
+    │   ├── Wheel.tsx, TimePicker.tsx, DurationPicker.tsx, Stepper.tsx
+    │   ├── Card.tsx, ListGroup.tsx, Tile.tsx, Metric.tsx, TipCard.tsx, …
+    │   ├── motion.ts, useGrow.ts, useTween.ts, tabGeometry.ts, Reveal.tsx, CrossFade.tsx   анімації
+    │   ├── haptics.ts         легка вібрація
+    │   ├── ErrorBoundary.tsx  ловить помилки під час роботи застосунку
+    │   └── charts/            BarChart, HBars, YearHeatmap, MonthHeatmap, heatShared
+    ├── theme/                 кольори (світла/темна), типографіка, розміри, ThemeProvider
+    └── widgets/               віджети Android на головному екрані
+        ├── model.ts           що показують віджети (WIDGET_NAMES, знімок даних)
+        ├── data.ts            дані для віджетів з бази та кешу
+        ├── views.tsx, render.tsx   як вони виглядають
+        └── taskHandler.tsx    оновлює віджети, коли застосунок закритий
+```
 
 ---
 

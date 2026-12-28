@@ -7,20 +7,21 @@ A short guide to the code: how it is organized, why, and where to add new things
 **Contents**
 
 1. [Principles](#principles)
-2. [Layers and dependencies](#layers-and-dependencies)
-3. [Data model](#data-model)
-4. [Database and migrations](#database-and-migrations)
-5. [Statistics: how things are computed](#statistics-how-things-are-computed)
-6. [Falling-asleep estimate](#falling-asleep-estimate)
-7. [Reminders](#reminders)
-8. [Languages](#languages)
-9. [Tips](#tips)
-10. [Backup](#backup)
-11. [Interface](#interface)
-12. [Widgets](#widgets)
-13. [How to add…](#how-to-add)
-14. [Checks](#checks)
-15. [Known limitations](#known-limitations)
+2. [Project structure](#project-structure)
+3. [Layers and dependencies](#layers-and-dependencies)
+4. [Data model](#data-model)
+5. [Database and migrations](#database-and-migrations)
+6. [Statistics: how things are computed](#statistics-how-things-are-computed)
+7. [Falling-asleep estimate](#falling-asleep-estimate)
+8. [Reminders](#reminders)
+9. [Languages](#languages)
+10. [Tips](#tips)
+11. [Backup](#backup)
+12. [Interface](#interface)
+13. [Widgets](#widgets)
+14. [How to add…](#how-to-add)
+15. [Checks](#checks)
+16. [Known limitations](#known-limitations)
 
 ---
 
@@ -31,6 +32,100 @@ A short guide to the code: how it is organized, why, and where to add new things
 3. **Future features plug in through interfaces and switches.** The watch is a `SleepSource`, tips are a `TipsProvider`, and features are turned on in `src/config/features.ts`.
 4. **Everything that can be checked without a phone is covered by automated tests**, including SQL: the tests run the same queries against a real SQLite (the `node:sqlite` module built into Node).
 5. **Two languages, one source of truth.** All user-facing text lives in the dictionaries `src/i18n/uk.ts` and `src/i18n/en.ts`. The type of the dictionary is taken from the Ukrainian one, so a missing English string is a type error. Nothing depends on `Intl` or on the device locale: month and weekday names and plural forms are written by hand, so Android's `Intl` differences don't matter.
+
+---
+
+## Project structure
+
+Only the parts that matter for development are described. Build output (`node_modules/`, `harness/dist/`, `harness/shots/`, `.expo/`, the generated `android/` and `ios/` folders) is not in the repository.
+
+```
+sleep-tracker/
+├── App.tsx                    entry: fonts, splash screen, database, providers, startup error screen
+├── index.ts                   Expo entry point
+├── app.json                   app name and version, icons, plugins, widget definitions
+├── eas.json                   EAS build profiles (preview = APK, development = dev client)
+├── package.json               scripts: test, typecheck, build:apk, doctor, fix-versions
+├── tsconfig.json              TypeScript settings (strict)
+├── CHANGELOG.md               version history (English)
+├── README.md                  project overview (for users and visitors)
+├── LICENSE
+├── .gitignore
+├── assets/                    app icon, adaptive icon, splash, notification icon; fonts in fonts/ (Inter, SIL OFL)
+├── docs/                      developer documentation (index: docs/README.md)
+│   ├── APK.md, APK_ua.md      building and installing the APK
+│   ├── ARCHITECTURE.md, ARCHITECTURE_ua.md   this document
+│   └── ROADMAP.md             plans: watch integration, internet tips feed, other ideas
+├── feed/
+│   └── tips.json              internet tips feed (Ukrainian), read from main on GitHub
+├── harness/                   browser test bench (not part of the app)
+│   ├── build.sh               bundles the bench with esbuild
+│   ├── index.html, entry.tsx  the app running in the browser
+│   ├── widgets.tsx            preview of the home-screen widgets
+│   ├── lib.cjs                Playwright helpers (open page, screenshot)
+│   ├── scenarios*.cjs         browser scenarios (8 files)
+│   ├── demo-check.cjs, narrow2.cjs   extra checks (demo data, narrow screens)
+│   ├── shim/                  imitations of react-native, widgets, notifications, expo-localization, svg
+│   └── README.md
+├── plugins/
+│   └── withLocalizedNames.js  Expo plugin: app and widget names in the launcher, English and Ukrainian
+├── tools/
+│   └── make_icons.py          generates the app icon, adaptive icon and splash screen
+├── tests/                     automated tests (run with tsx --test)
+│   ├── *.test.ts              18 test files: domain, database, tips, widgets, i18n
+│   └── helpers/nodeSqlite.ts  SQLite for tests (node:sqlite)
+└── src/
+    ├── config/features.ts     feature switches and tips feed URLs per language
+    ├── i18n/                  languages: index.ts (tr, setLanguage, resolveLanguage), uk.ts, en.ts, plural.ts, device.ts
+    ├── domain/                pure logic, no React or Expo
+    │   ├── types.ts           data types and default settings
+    │   ├── dates.ts, format.ts, sleepTimes.ts, timeStats.ts
+    │   ├── stats.ts, streaks.ts, latency.ts, heatmap.ts, chartScale.ts, wheel.ts
+    │   ├── reminders.ts, settings.ts, backup.ts, demo.ts, random.ts
+    ├── data/                  storage
+    │   ├── repository.ts      SleepRepository interface
+    │   ├── sqliteRepository.ts, memoryRepository.ts   implementations (phone / tests)
+    │   ├── migrations.ts      database schema changes (append only)
+    │   ├── openDatabase.ts    the only file that imports expo-sqlite
+    │   └── sqlExecutor.ts     five-method SQL wrapper
+    ├── integrations/          connections to other sources and services
+    │   ├── types.ts           SleepSource interface
+    │   ├── sync.ts, registry.ts
+    │   ├── healthConnect.ts   watch source (placeholder, switched off)
+    │   └── notifications.ts   reminders through expo-notifications
+    ├── tips/                  tips and facts
+    │   ├── localTips.ts, extraTips.ts, moreTips.ts   built-in Ukrainian set
+    │   ├── englishTips.ts     English texts for the same IDs
+    │   ├── localized.ts       tips and feed per language
+    │   ├── remote.ts          internet feed with cache
+    │   ├── provider.ts        fallback between sources
+    │   ├── rotation.ts        choice of tip every 2 hours
+    │   └── types.ts
+    ├── state/                 application state
+    │   ├── AppContext.tsx     data and actions for the whole app
+    │   ├── selectors.ts, chartData.ts   data prepared for screens and charts
+    │   ├── useTip.ts, useRemoteTips.ts, useReminders.ts, useWidgets.ts
+    │   ├── useToday.ts, useDemoControls.ts
+    ├── screens/               screens
+    │   ├── Root.tsx           navigation, pager, Back button
+    │   ├── TodayScreen.tsx, StatsScreen.tsx, HistoryScreen.tsx, SettingsScreen.tsx
+    │   ├── EntrySheet.tsx     record entry sheet
+    │   ├── LatencyPanel.tsx, RemindersGroup.tsx
+    ├── ui/                    components in the iOS style
+    │   ├── TabBar.tsx, Pager.tsx, ModePager.tsx, Sheet.tsx, Toast.tsx
+    │   ├── Wheel.tsx, TimePicker.tsx, DurationPicker.tsx, Stepper.tsx
+    │   ├── Card.tsx, ListGroup.tsx, Tile.tsx, Metric.tsx, TipCard.tsx, …
+    │   ├── motion.ts, useGrow.ts, useTween.ts, tabGeometry.ts, Reveal.tsx, CrossFade.tsx   animation
+    │   ├── haptics.ts         vibration feedback
+    │   ├── ErrorBoundary.tsx  catches errors while the app runs
+    │   └── charts/            BarChart, HBars, YearHeatmap, MonthHeatmap, heatShared
+    ├── theme/                 colors (light/dark), typography, layout sizes, ThemeProvider
+    └── widgets/               Android home-screen widgets
+        ├── model.ts           what the widgets show (WIDGET_NAMES, snapshot)
+        ├── data.ts            data for widgets from the database and cache
+        ├── views.tsx, render.tsx   how they look
+        └── taskHandler.tsx    updates widgets when the app is closed
+```
 
 ---
 
