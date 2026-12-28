@@ -6,7 +6,7 @@ This guide takes you from the project folder to a working **Sleep Tracker** on y
 
 **How it works.** A phone can't turn source code into an app by itself. A free cloud service, Expo's EAS Build, does that: you send it the project, after 10–60 minutes you get a ready `.apk` file, and you install it like any other app. You don't need Android Studio on your computer.
 
-> **Honest caveat.** The code is covered by automated tests (170 tests of logic and the database) and by a browser harness that imitates the phone screen. Version 1.3.2 was built with EAS and tested on a real phone. Version 1.4.0 (English interface) has **not yet been checked on a real phone**, so small issues are possible. If the build stops with an error, copy the end of its log and send it to the chat (see "If something goes wrong" below).
+> **Honest caveat.** The code is covered by automated tests (170 tests of logic and the database) and by a browser harness that imitates the phone screen. Version 1.3.2 was built with EAS and tested on a real phone. Version 1.4.0 (English interface) has **not yet been checked on a real phone**, so small issues are possible. If the build stops with an error, copy the end of its log and [open an issue](https://github.com/MaletsTaras/sleep-tracker/issues) (see "If something goes wrong" below).
 
 **Where to get the project.** Clone the repository from GitHub (`git clone https://github.com/MaletsTaras/sleep-tracker.git`) or download it as a ZIP from the repository page. Until v1.4.0 is merged into `main`, build from the branch `feature/v1.4.0-language` (`git checkout feature/v1.4.0-language`).
 
@@ -87,7 +87,7 @@ npx expo-doctor
 ```
 
 - **The first command** picks the exact versions of all packages that are compatible with your Expo SDK 57 and updates them in `package.json`. The versions in the project were written from the documentation, but were not checked by a real install here — so this step guards against the most common cause of failed builds.
-- **The second command** checks the project for typical problems. If it reports errors (✖), fix them following the hints in the text, or send them to the chat. Warnings about network access or language settings can be ignored.
+- **The second command** checks the project for typical problems. If it reports errors (✖), fix them following the hints in the text, or [open an issue](https://github.com/MaletsTaras/sleep-tracker/issues). Warnings about network access or language settings can be ignored.
 
 ---
 
@@ -99,7 +99,7 @@ npm test
 
 Expected summary: `pass 170`, `fail 0`. The tests check statistics, dates, backups, the SQLite database, tip rotation, translations and so on. They are not needed for the build, but they confirm that the logic works on your Node version.
 
-`npm run typecheck` checks the types. If it reports type errors, that **does not** stop the APK build (types aren't checked during the build), but let me know and I'll fix them.
+`npm run typecheck` checks the types. If it reports type errors, that **does not** stop the APK build (types aren't checked during the build), but report it in an [issue](https://github.com/MaletsTaras/sleep-tracker/issues) and it will be fixed.
 
 ---
 
@@ -270,7 +270,7 @@ The phone and the computer must be on the same Wi-Fi network. Open the installed
 
 ## If something goes wrong
 
-**How to report an error.** On the build page at expo.dev, open the step marked in red (*Install dependencies*, *Run gradlew* or *Bundle JavaScript*), copy the last 30–40 lines of the log and send them to the chat.
+**How to report an error.** On the build page at expo.dev, open the step marked in red (*Install dependencies*, *Run gradlew* or *Bundle JavaScript*), copy the last 30–40 lines of the log and [open an issue](https://github.com/MaletsTaras/sleep-tracker/issues) with them.
 
 | Problem | What to do |
 |---|---|
