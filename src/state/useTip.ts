@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { features, TIPS_FEED_URL } from '../config/features';
-import { LOCAL_TIPS } from '../tips/localTips';
+import { features } from '../config/features';
+import type { Language } from '../i18n';
+import { localTips, tipsFeed } from '../tips/localized';
 import { createRemoteTipsProvider, mergeTips } from '../tips/provider';
 import { onRemoteTipsUpdated } from '../tips/remote';
 import { nextSlotStart, pickBySlot, slotIndex } from '../tips/rotation';
@@ -22,27 +23,28 @@ export interface CurrentTip {
  * (стрічка кешується на добу, тож працює й без мережі). Порада, що вже показана в поточному слоті, не «стрибає»,
  * коли стрічка дозавантажилась, — новий набір починає діяти з наступного слота.
  */
-export function useCurrentTip(enabled: boolean, store: KeyValueStore, remoteEnabled = true): CurrentTip {
-  const [remote, setRemote] = useState<readonly Tip[]>([]);
+export function useCurrentTip(enabled: boolean, store: KeyValueStore, remoteEnabled: boolean, language: Language): CurrentTip {
+  const [loaded, setRemote] = useState<{ language: Language; list: readonly Tip[] } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [skipped, setSkipped] = useState({ slot: -1, count: 0 });
-  const pinned = useRef<{ slot: number; count: number; tip: Tip } | null>(null);
+  const pinned = useRef<{ slot: number; count: number; language: Language; tip: Tip } | null>(null);
 
-  const useRemote = remoteEnabled && features.remoteTips && TIPS_FEED_URL.length > 0;
+  const useRemote = remoteEnabled && features.remoteTips;
 
   useEffect(() => {
-    if (!enabled || !useRemote) {
-      setRemote([]);
+    const feed = tipsFeed(language);
+    if (!enabled || !useRemote || !feed) {
+      setRemote(null);
       return undefined;
     }
-    const provider = createRemoteTipsProvider({ url: TIPS_FEED_URL, store });
+    const provider = createRemoteTipsProvider({ ...feed, store });
     if (!provider) return undefined;
     let cancelled = false;
     const refresh = () => {
       provider
         .load()
         .then((list) => {
-          if (!cancelled && list.length > 0) setRemote(list);
+          if (!cancelled && list.length > 0) setRemote({ language, list });
         })
         .catch(() => undefined);
     };
@@ -57,7 +59,7 @@ export function useCurrentTip(enabled: boolean, store: KeyValueStore, remoteEnab
       subscription.remove();
       unsubscribe();
     };
-  }, [enabled, useRemote, store]);
+  }, [enabled, useRemote, store, language]);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -81,7 +83,11 @@ export function useCurrentTip(enabled: boolean, store: KeyValueStore, remoteEnab
     };
   }, [enabled]);
 
-  const pool = useMemo<readonly Tip[]>(() => (remote.length > 0 ? mergeTips(LOCAL_TIPS, remote) : LOCAL_TIPS), [remote]);
+  const pool = useMemo<readonly Tip[]>(() => {
+    const local = localTips(language);
+    // Стрічку іншої мови (щойно перемкнули) не домішуємо.
+    return loaded?.language === language ? mergeTips(local, loaded.list) : local;
+  }, [loaded, language]);
 
   const offset = new Date(now).getTimezoneOffset();
   const slot = slotIndex(now, offset);
@@ -89,11 +95,11 @@ export function useCurrentTip(enabled: boolean, store: KeyValueStore, remoteEnab
 
   let tip: Tip | null;
   const pin = pinned.current;
-  if (pin && pin.slot === slot && pin.count === count) {
+  if (pin && pin.slot === slot && pin.count === count && pin.language === language) {
     tip = pin.tip;
   } else {
     tip = pickBySlot(pool, slot + count);
-    pinned.current = tip ? { slot, count, tip } : null;
+    pinned.current = tip ? { slot, count, language, tip } : null;
   }
 
   const another = useCallback(() => {

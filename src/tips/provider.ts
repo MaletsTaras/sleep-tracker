@@ -50,7 +50,7 @@ export class MergedTipsProvider implements TipsProvider {
 
 export interface TipsProviderOptions {
   /** Якщо задано — спочатку пробуємо інтернет-стрічку, а вбудований набір лишається запасним. */
-  remote?: { url: string; store: KeyValueStore; fetchImpl?: FetchLike };
+  remote?: { url: string; store: KeyValueStore; cacheKey?: string; fetchImpl?: FetchLike };
 }
 
 /** Провайдер інтернет-стрічки; null, якщо в середовищі немає `fetch`. */
@@ -58,7 +58,7 @@ export function createRemoteTipsProvider(remote: NonNullable<TipsProviderOptions
   // Обгортка потрібна, бо браузерний fetch не можна викликати як метод чужого об’єкта.
   const system = globalThis.fetch as unknown as FetchLike | undefined;
   const fetchImpl = remote.fetchImpl ?? (system ? ((url, init) => system(url, init)) as FetchLike : undefined);
-  return fetchImpl ? new RemoteTipsProvider({ url: remote.url, store: remote.store, fetchImpl }) : null;
+  return fetchImpl ? new RemoteTipsProvider({ url: remote.url, store: remote.store, cacheKey: remote.cacheKey, fetchImpl }) : null;
 }
 
 export function createTipsProvider(options: TipsProviderOptions = {}): TipsProvider {

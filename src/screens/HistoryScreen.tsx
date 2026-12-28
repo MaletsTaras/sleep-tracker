@@ -140,7 +140,7 @@ function HistoryRow({ record, goal, today, onPress }: HistoryRowProps) {
           </Text>
         </View>
         <View style={{ flex: 1, marginRight: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
             <Duration minutes={record.minutes} variant="headline" unitScale={0.8} />
             {demo ? (
               <View style={{ marginLeft: 8, backgroundColor: colors.fill, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
@@ -151,7 +151,7 @@ function HistoryRow({ record, goal, today, onPress }: HistoryRowProps) {
             ) : null}
           </View>
           {timesLine ? (
-            <Text variant="caption" color="secondaryLabel" numberOfLines={1} tabular style={{ marginTop: 2 }}>
+            <Text variant="caption" color="secondaryLabel" numberOfLines={2} tabular style={{ marginTop: 2 }}>
               {timesLine}
             </Text>
           ) : null}

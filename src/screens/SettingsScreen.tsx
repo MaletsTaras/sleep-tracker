@@ -61,8 +61,8 @@ export function SettingsScreen() {
     { value: 'uk', label: 'Українська' },
     { value: 'en', label: 'English' },
   ];
-  const { records, settings, today, hasDemo, tipsStore, updateSettings, restoreBackup, eraseEverything } = useApp();
-  const remoteTips = useRemoteTips(tipsStore);
+  const { records, settings, today, hasDemo, tipsStore, language, updateSettings, restoreBackup, eraseEverything } = useApp();
+  const remoteTips = useRemoteTips(tipsStore, language);
   const demoControls = useDemoControls();
 
   const realRecordCount = records.filter((record) => !isDemoRecord(record)).length;
@@ -237,19 +237,23 @@ export function SettingsScreen() {
             />
           }
         />
-        <ListRow
-          icon="sparkles"
-          title={text.netTips}
-          subtitle={text.netTipsText}
-          right={
-            <Toggle
-              value={settings.remoteTips}
-              onValueChange={(value) => attempt(() => updateSettings({ remoteTips: value }))}
-              accessibilityLabel={text.netTipsA11y}
+        {remoteTips.available ? (
+          <>
+            <ListRow
+              icon="sparkles"
+              title={text.netTips}
+              subtitle={text.netTipsText}
+              right={
+                <Toggle
+                  value={settings.remoteTips}
+                  onValueChange={(value) => attempt(() => updateSettings({ remoteTips: value }))}
+                  accessibilityLabel={text.netTipsA11y}
+                />
+              }
             />
-          }
-        />
-        {settings.remoteTips ? <ListRow icon="refresh" title={text.refresh} subtitle={tipsStatus} onPress={updateTips} /> : null}
+            {settings.remoteTips ? <ListRow icon="refresh" title={text.refresh} subtitle={tipsStatus} onPress={updateTips} /> : null}
+          </>
+        ) : null}
       </ListGroup>
 
       <ListGroup header={text.connections} footer={text.connectionsFooter}>

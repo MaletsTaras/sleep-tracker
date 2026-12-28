@@ -3,12 +3,15 @@ import { createRoot } from 'react-dom/client';
 
 import { generateDemoSet } from '../src/domain/demo';
 import { todayISO } from '../src/domain/dates';
+import { setLanguage } from '../src/i18n';
 import { buildSnapshot } from '../src/widgets/model';
 import { renderSleepWidget } from '../src/widgets/render';
 
+const english = new URLSearchParams(location.search).get('lang') === 'en';
+setLanguage(english ? 'en' : 'uk');
 const today = todayISO();
 const records = generateDemoSet(today);
-const tips = [{ id: 'a', kind: 'tip' as const, text: 'Прокидайтеся в один і той самий час щодня, навіть у вихідні: так тіло саме підказує, коли лягати.' }];
+const tips = [{ id: 'a', kind: 'tip' as const, text: english ? 'Get up at the same time every day, even on weekends: your body will tell you when to go to bed.' : 'Прокидайтеся в один і той самий час щодня, навіть у вихідні: так тіло саме підказує, коли лягати.' }];
 const input = { goalMinutes: 480, today, tips, now: Date.now(), tzOffsetMinutes: 120 };
 const full = buildSnapshot({ ...input, records });
 const empty = buildSnapshot({ ...input, records: records.filter((r) => r.date !== today) });

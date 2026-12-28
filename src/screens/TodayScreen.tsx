@@ -57,7 +57,7 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
   const recent = useMemo(() => summarizeRecent(manual, today, settings.goalMinutes), [manual, today, settings.goalMinutes]);
   const readout = selected !== null ? readoutFor(last7[selected], 'week') : null;
 
-  const { tip, nextAt, another } = useCurrentTip(settings.showTips, tipsStore, settings.remoteTips);
+  const { tip, nextAt, another } = useCurrentTip(settings.showTips, tipsStore, settings.remoteTips, language);
 
   const goal = settings.goalMinutes;
   const minutes = todayRecord?.minutes ?? 0;

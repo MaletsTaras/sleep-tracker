@@ -9,5 +9,11 @@ export const features: { watchSync: boolean; remoteTips: boolean } = {
   remoteTips: true,
 };
 
-/** Адреса JSON-стрічки з порадами. Формат описано в src/tips/remote.ts. */
-export const TIPS_FEED_URL: string = 'https://raw.githubusercontent.com/MaletsTaras/sleep-tracker/main/feed/tips.json';
+/**
+ * Адреси JSON-стрічок з порадами за мовою. Формат описано в src/tips/remote.ts.
+ * Порожній рядок — стрічки для мови ще немає (щоб увімкнути англійську, додайте feed/tips.en.json і його адресу).
+ */
+export const TIPS_FEED_URLS: { uk: string; en: string } = {
+  uk: 'https://raw.githubusercontent.com/MaletsTaras/sleep-tracker/main/feed/tips.json',
+  en: '',
+};
