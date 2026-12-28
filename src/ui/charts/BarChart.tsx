@@ -7,6 +7,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { fontFamilies } from '../../theme/typography';
 import { Text } from '../Text';
 import { useGrow } from '../useGrow';
+import { tr } from '../../i18n';
 
 export interface BarDatum {
   key: string;
@@ -135,7 +136,7 @@ export function BarChart({
                   numberOfLines={1}
                   style={{ position: 'absolute', left: plotWidth + 8, top: yOf(tick) - 8, fontSize: 11, lineHeight: 16 }}
                 >
-                  {i === scale.ticks.length - 1 ? `${tick / 60} год` : String(tick / 60)}
+                  {i === scale.ticks.length - 1 ? `${tick / 60} ${tr().units.h}` : String(tick / 60)}
                 </Text>
               ))
             : null}

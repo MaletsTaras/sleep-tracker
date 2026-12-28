@@ -7,6 +7,7 @@ import * as Notifications from 'expo-notifications';
 
 import { isReminderId, parseReminderId, type PlannedReminder } from '../domain/reminders';
 import type { DateISO } from '../domain/types';
+import { tr } from '../i18n';
 
 const CHANNEL_ID = 'sleep-reminders';
 const TEST_ID = 'sleep-test';
@@ -29,7 +30,7 @@ export function configureNotifications(): void {
 /** На Android 13+ системний запит дозволу з'являється лише тоді, коли канал уже створено. */
 async function ensureChannel(): Promise<void> {
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Нагадування про сон',
+    name: tr().notifications.channel,
     importance: Notifications.AndroidImportance.HIGH,
   });
 }
@@ -85,7 +86,7 @@ export async function sendTestNotification(): Promise<void> {
   await ensureChannel();
   await Notifications.scheduleNotificationAsync({
     identifier: TEST_ID,
-    content: { title: 'Пробне сповіщення', body: 'Усе працює: так виглядатиме нагадування про сон.' },
+    content: { title: tr().notifications.testTitle, body: tr().notifications.testBody },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_ID },
   });
 }

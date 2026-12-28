@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { formatRecords } from '../domain/format';
 import { useToast } from '../ui/Toast';
 import { useApp } from './AppContext';
+import { tr } from '../i18n';
 
 /**
  * Дії з демонстраційними даними для всіх екранів. Якщо користувач змінював демонстраційні ночі,
@@ -16,31 +17,33 @@ export function useDemoControls() {
     try {
       await action();
     } catch (failure) {
-      toast.show(failure instanceof Error ? failure.message : 'Не вдалося виконати дію', 'info');
+      toast.show(failure instanceof Error ? failure.message : tr().common.actionFailed, 'info');
     }
   };
 
-  const load = () => guard(async () => toast.show(`Додано: ${formatRecords(await loadDemoData())}`));
+  const load = () => guard(async () => toast.show(tr().demo.added(formatRecords(await loadDemoData()))));
 
   const run = (includeEdited: boolean) =>
-    guard(async () => toast.show(`Прибрано: ${formatRecords(await removeDemoData({ includeEdited }))}`));
+    guard(async () => toast.show(tr().demo.removed(formatRecords(await removeDemoData({ includeEdited })))));
 
   const remove = () => {
     if (demo.edited === 0) {
       void run(false);
       return;
     }
+    const texts = tr().demo;
+    const cancel = { text: tr().common.cancel, style: 'cancel' as const };
     if (demo.pure === 0) {
-      Alert.alert('Прибрати демонстраційні дані?', `Усі ${demo.edited} демонстраційних ночей ви змінили самі. Прибрати їх теж?`, [
-        { text: 'Скасувати', style: 'cancel' },
-        { text: `Прибрати (${demo.edited})`, style: 'destructive', onPress: () => void run(true) },
+      Alert.alert(texts.removeTitle, texts.allEdited(demo.edited), [
+        cancel,
+        { text: texts.removeN(demo.edited), style: 'destructive', onPress: () => void run(true) },
       ]);
       return;
     }
-    Alert.alert('Прибрати демонстраційні дані?', `Ви змінили ${demo.edited} демонстраційних ночей. Прибрати лише ті, що не чіпали, чи й змінені теж?`, [
-      { text: 'Скасувати', style: 'cancel' },
-      { text: `Лише демо (${demo.pure})`, onPress: () => void run(false) },
-      { text: `Разом зі зміненими (${demo.pure + demo.edited})`, style: 'destructive', onPress: () => void run(true) },
+    Alert.alert(texts.removeTitle, texts.someEdited(demo.edited), [
+      cancel,
+      { text: texts.onlyDemo(demo.pure), onPress: () => void run(false) },
+      { text: texts.withEdited(demo.pure + demo.edited), style: 'destructive', onPress: () => void run(true) },
     ]);
   };
 

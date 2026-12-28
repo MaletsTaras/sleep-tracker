@@ -3,8 +3,9 @@
  * Тут немає React — тому все перевіряється звичайними тестами.
  */
 
+import { tr } from '../i18n';
 import { addDays, dayOf } from '../domain/dates';
-import { formatDuration, formatMonthYear, formatPercent, WEEKDAYS_FULL } from '../domain/format';
+import { formatDuration, formatMonthYear, formatPercent } from '../domain/format';
 import { recentDays, type PeriodStats, type DayValue } from '../domain/stats';
 import type { DateISO, SleepRecord, SourceId } from '../domain/types';
 
@@ -73,10 +74,11 @@ export function summarizeRecent(days: readonly DayValue[], today: DateISO, goalM
 }
 
 export function greetingFor(hour: number): string {
-  if (hour >= 5 && hour < 11) return 'Доброго ранку';
-  if (hour >= 11 && hour < 17) return 'Добрий день';
-  if (hour >= 17 && hour < 23) return 'Добрий вечір';
-  return 'Доброї ночі';
+  const { greeting } = tr();
+  if (hour >= 5 && hour < 11) return greeting.morning;
+  if (hour >= 11 && hour < 17) return greeting.day;
+  if (hour >= 17 && hour < 23) return greeting.evening;
+  return greeting.night;
 }
 
 export type Quality = 'good' | 'near' | 'low';
@@ -116,8 +118,6 @@ export function groupByMonth(records: readonly SleepRecord[]): MonthGroup[] {
   return groups;
 }
 
-const WEEKDAY_WITH_PREPOSITION = ['у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у п’ятницю', 'у суботу', 'у неділю'] as const;
-
 /**
  * Короткі висновки під статистикою. Лише факти з даних, без медичних оцінок.
  * Повертає не більше трьох речень; для малої кількості записів — порожній список.
@@ -138,30 +138,26 @@ export function buildInsights(stats: PeriodStats): string[] {
       const hi = stats.weekdayAverages[best] as number;
       const lo = stats.weekdayAverages[worst] as number;
       if (hi - lo >= 20) {
-        out.push(
-          `Найдовше ви спите ${WEEKDAY_WITH_PREPOSITION[best]} (в середньому ${formatDuration(hi)}), найкоротше — ${WEEKDAY_WITH_PREPOSITION[worst]} (${formatDuration(lo)}).`,
-        );
+        const { weekdayOn, bestWorst } = tr().insights;
+        out.push(bestWorst(weekdayOn[best], formatDuration(hi), weekdayOn[worst], formatDuration(lo)));
       }
     }
   }
 
+  const texts = tr().insights;
   if (logged >= 5 && stats.stdDevMinutes !== null) {
     const std = stats.stdDevMinutes;
-    if (std <= 30) out.push(`Режим сну дуже стабільний: тривалість коливається лише на ±${std} хв.`);
-    else if (std <= 60) out.push(`Режим сну досить стабільний: типове відхилення — ±${formatDuration(std)}.`);
-    else if (std >= 90) {
-      out.push(`Тривалість сну сильно коливається (±${formatDuration(std)}). Спробуйте лягати й вставати в один і той самий час.`);
-    }
+    if (std <= 30) out.push(texts.veryStable(std));
+    else if (std <= 60) out.push(texts.stable(formatDuration(std)));
+    else if (std >= 90) out.push(texts.unstable(formatDuration(std)));
   }
 
   if (logged >= 5 && stats.goalMetRate !== null) {
-    if (stats.goalMetRate >= 0.8) out.push(`Ціль сну досягнуто у ${formatPercent(stats.goalMetRate)} ночей — чудовий результат.`);
-    else if (stats.goalMetRate <= 0.25) out.push(`Ціль сну досягнуто лише у ${formatPercent(stats.goalMetRate)} ночей.`);
+    if (stats.goalMetRate >= 0.8) out.push(texts.goalGreat(formatPercent(stats.goalMetRate)));
+    else if (stats.goalMetRate <= 0.25) out.push(texts.goalRare(formatPercent(stats.goalMetRate)));
   }
 
-  if (logged >= 5 && stats.sleepDebtMinutes >= 300) {
-    out.push(`Сумарний недосип відносно цілі за цей період — ${formatDuration(stats.sleepDebtMinutes)}.`);
-  }
+  if (logged >= 5 && stats.sleepDebtMinutes >= 300) out.push(texts.debt(formatDuration(stats.sleepDebtMinutes)));
 
   return out.slice(0, 3);
 }
@@ -177,5 +173,3 @@ export function isMonthAxisLabel(date: DateISO): boolean {
   const d = dayOf(date);
   return d === 1 || (d % 5 === 0 && d <= 30);
 }
-
-export { WEEKDAYS_FULL };

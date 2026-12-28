@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
   --alias:react-native-safe-area-context=./shim/misc.tsx --alias:expo-linear-gradient=./shim/misc.tsx \
   --alias:expo-font=./shim/misc.tsx --alias:expo-splash-screen=./shim/misc.tsx --alias:expo-status-bar=./shim/misc.tsx \
   --alias:expo-system-ui=./shim/misc.tsx --alias:expo-haptics=./shim/misc.tsx --alias:expo-constants=./shim/misc.tsx \
-  --alias:expo-clipboard=./shim/misc.tsx --alias:expo-notifications=./shim/notifications.ts --alias:react-native-android-widget=./shim/widgets.tsx --loader:.otf=empty --log-level=warning
+  --alias:expo-clipboard=./shim/misc.tsx --alias:expo-notifications=./shim/notifications.ts --alias:react-native-android-widget=./shim/widgets.tsx --alias:expo-localization=./shim/localization.ts --loader:.otf=empty --log-level=warning
 mkdir -p dist/fonts && cp index.html dist/index.html && cp ../assets/fonts/*.otf dist/fonts/
 /opt/npm-tools/node_modules/.bin/esbuild widgets.tsx --bundle --format=iife --platform=browser --target=chrome120 \
   --jsx=automatic --tsconfig-raw='{"compilerOptions":{"jsx":"react-jsx"}}' --outfile=dist/widgets.js \

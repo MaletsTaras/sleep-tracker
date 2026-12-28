@@ -29,7 +29,7 @@ function useForegroundTick(): number {
  * Дозвіл просимо самі лише раз — доки система ще жодного разу не питала.
  */
 export function useReminders(openEntry: (date: DateISO) => void): void {
-  const { records, settings, today } = useApp();
+  const { records, settings, today, language } = useApp();
   const tick = useForegroundTick();
   const enabled = settings.reminders;
 
@@ -39,7 +39,7 @@ export function useReminders(openEntry: (date: DateISO) => void): void {
       if (enabled && (await permissionState()) === 'new') await requestPermission();
       await applyPlan(enabled ? planReminders(records) : [], recorded);
     })().catch(() => undefined); // Нагадування — зручність: їхня помилка не повинна заважати вести записи.
-  }, [records, enabled, today, tick]);
+  }, [records, enabled, today, tick, language]);
 
   useEffect(() => onReminderTap(openEntry), [openEntry]);
 }

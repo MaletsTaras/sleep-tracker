@@ -21,7 +21,8 @@ import {
   yearOf,
   dayOf,
 } from './dates';
-import { MONTHS_LETTER, WEEKDAYS_SHORT_CAP, formatMonthYear, formatRange } from './format';
+import { tr } from '../i18n';
+import { formatMonthYear, formatRange } from './format';
 import type { DateISO, WeekStart } from './types';
 
 export type PeriodKind = 'week' | 'month' | 'year';
@@ -333,7 +334,7 @@ function buildSeries(map: Map<DateISO, number>, period: Period, today: DateISO):
       const monthValues = future ? [] : valuesInRange(map, first, minISO(last, today)).map((v) => v.minutes);
       points.push({
         date: first,
-        label: MONTHS_LETTER[month - 1],
+        label: tr().dates.monthsLetter[month - 1],
         value: roundOrNull(mean(monthValues)),
         count: monthValues.length,
         future,
@@ -345,7 +346,7 @@ function buildSeries(map: Map<DateISO, number>, period: Period, today: DateISO):
   return eachDay(period.start, period.end).map((date) => {
     const future = date > today;
     const minutes = future ? undefined : map.get(date);
-    const label = period.kind === 'week' ? WEEKDAYS_SHORT_CAP[weekdayMon0(date)] : String(dayOf(date));
+    const label = period.kind === 'week' ? tr().dates.weekdaysCap[weekdayMon0(date)] : String(dayOf(date));
     return {
       date,
       label,
@@ -365,7 +366,7 @@ export function recentDays(records: Iterable<DayValue>, today: DateISO, n: numbe
     const minutes = map.get(date);
     out.push({
       date,
-      label: WEEKDAYS_SHORT_CAP[weekdayMon0(date)],
+      label: tr().dates.weekdaysCap[weekdayMon0(date)],
       value: minutes === undefined ? null : minutes,
       count: minutes === undefined ? 0 : 1,
       future: false,

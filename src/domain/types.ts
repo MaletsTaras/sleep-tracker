@@ -3,8 +3,11 @@
  * Expo чи бази даних — тільки чисті типи й константи.
  */
 
+import type { LanguagePreference } from '../i18n';
+
 /** Дата у форматі YYYY-MM-DD (локальна, без часового поясу). */
 export type DateISO = string;
+
 
 /**
  * Звідки взято запис про сон.
@@ -14,11 +17,6 @@ export type DateISO = string;
 export type SourceId = 'manual' | 'watch';
 
 export const SOURCE_IDS: readonly SourceId[] = ['manual', 'watch'];
-
-export const SOURCE_LABELS: Record<SourceId, string> = {
-  manual: 'Мої записи',
-  watch: 'Годинник',
-};
 
 export function isSourceId(value: unknown): value is SourceId {
   return value === 'manual' || value === 'watch';
@@ -56,6 +54,8 @@ export type WeekStart = 0 | 1;
 export type EntryMode = 'times' | 'duration';
 
 export interface Settings {
+  /** Мова інтерфейсу; `system` — як у телефоні. */
+  language: LanguagePreference;
   /** Ціль сну в хвилинах. */
   goalMinutes: number;
   theme: ThemePreference;
@@ -81,6 +81,7 @@ export const GOAL_STEP_MINUTES = 15;
 export const MAX_SLEEP_MINUTES = 24 * 60;
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: 'system',
   goalMinutes: 8 * 60,
   theme: 'system',
   weekStartsOn: 1,

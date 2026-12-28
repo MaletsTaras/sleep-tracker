@@ -5,6 +5,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { fontFamilies } from '../theme/typography';
 import { Text } from './Text';
 import { WHEEL_ROWS, Wheel } from './Wheel';
+import { tr } from '../i18n';
 
 export interface TimePickerProps {
   /** Час доби в хвилинах від півночі (0..1439). */
@@ -36,7 +37,7 @@ export function TimePicker({ minutes, onChange, label, itemHeight = 44, rows = W
           value={hours}
           side="left"
           pad
-          label={`${label}, години`}
+          label={tr().entry.pickerHours(label)}
           itemHeight={itemHeight}
           rows={rows}
           onChange={(h) => onChange(h * 60 + mins)}
@@ -46,7 +47,7 @@ export function TimePicker({ minutes, onChange, label, itemHeight = 44, rows = W
           value={mins}
           side="right"
           pad
-          label={`${label}, хвилини`}
+          label={tr().entry.pickerMinutes(label)}
           itemHeight={itemHeight}
           rows={rows}
           onChange={(m) => onChange(hours * 60 + m)}

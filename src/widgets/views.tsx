@@ -8,7 +8,7 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget';
 import { formatClock, formatDuration } from '../domain/format';
 import { darkColors, lightColors, type Palette } from '../theme/colors';
 import type { WidgetSnapshot } from './model';
-import { WIDGET_TEXT } from './strings';
+import { tr } from '../i18n';
 
 type Color = `#${string}`;
 const hex = (value: string) => value as Color;
@@ -53,9 +53,9 @@ export function TodayView({ snapshot, colors }: ViewProps) {
   const reached = lastNight !== null && lastNight >= goalMinutes;
   return (
     <Panel colors={colors}>
-      <Label text={WIDGET_TEXT.lastNight} colors={colors} />
+      <Label text={tr().widget.lastNight} colors={colors} />
       {lastNight === null ? (
-        <TextWidget text={WIDGET_TEXT.noRecord} maxLines={2} style={{ fontSize: 17, fontFamily: FONT.semibold, color: hex(colors.label) }} />
+        <TextWidget text={tr().widget.notYet} maxLines={2} style={{ fontSize: 17, fontFamily: FONT.semibold, color: hex(colors.label) }} />
       ) : (
         <TextWidget
           text={formatClock(lastNight)}
@@ -69,11 +69,11 @@ export function TodayView({ snapshot, colors }: ViewProps) {
           clickActionData={{ uri: ADD_URI }}
           style={{ width: 'match_parent', height: 34, borderRadius: 17, backgroundColor: hex(colors.accent), alignItems: 'center', justifyContent: 'center' }}
         >
-          <TextWidget text={WIDGET_TEXT.record} style={{ fontSize: 14, fontFamily: FONT.semibold, color: hex(colors.onAccent) }} />
+          <TextWidget text={tr().widget.record} style={{ fontSize: 14, fontFamily: FONT.semibold, color: hex(colors.onAccent) }} />
         </FlexWidget>
       ) : (
         <TextWidget
-          text={reached ? WIDGET_TEXT.goalReached : WIDGET_TEXT.goal(formatDuration(goalMinutes))}
+          text={reached ? tr().common.goalReached : tr().widget.goal(formatDuration(goalMinutes))}
           maxLines={1}
           truncate="END"
           style={{ fontSize: 13, fontFamily: FONT.medium, color: hex(reached ? colors.positive : colors.secondaryLabel) }}
@@ -91,9 +91,9 @@ export function WeekView({ snapshot, colors, height }: ViewProps) {
   return (
     <Panel colors={colors}>
       <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Label text={WIDGET_TEXT.week} colors={colors} />
+        <Label text={tr().widget.week} colors={colors} />
         <TextWidget
-          text={average === null ? WIDGET_TEXT.noData : WIDGET_TEXT.average(formatDuration(average))}
+          text={average === null ? tr().common.noRecords : tr().widget.average(formatDuration(average))}
           maxLines={1}
           style={{ fontSize: 13, fontFamily: FONT.semibold, color: hex(colors.label) }}
         />
@@ -124,7 +124,7 @@ export function TipView({ snapshot, colors, height }: ViewProps) {
   const { tip } = snapshot;
   return (
     <Panel colors={colors}>
-      <Label text={tip?.kind === 'fact' ? WIDGET_TEXT.fact : WIDGET_TEXT.tip} colors={colors} />
+      <Label text={tip?.kind === 'fact' ? tr().widget.fact : tr().widget.tip} colors={colors} />
       <FlexWidget style={{ flex: 1, width: 'match_parent', justifyContent: 'center' }}>
         <TextWidget
           text={tip?.text ?? ''}

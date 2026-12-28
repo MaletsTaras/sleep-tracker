@@ -10,6 +10,7 @@ import {
   type UpsertManyResult,
 } from './repository';
 import type { SqlExecutor } from './sqlExecutor';
+import { tr } from '../i18n';
 
 interface RecordRow {
   date: string;
@@ -69,7 +70,7 @@ export class SqliteSleepRepository implements SleepRepository {
 
   private serial<T>(task: (db: SqlExecutor) => Promise<T>): Promise<T> {
     const run = this.queue.then(() => {
-      if (!this.db) throw new Error('База даних ще не відкрита');
+      if (!this.db) throw new Error(tr().errors.dbNotOpen);
       return task(this.db);
     });
     this.queue = run.catch(() => undefined);
@@ -109,7 +110,7 @@ export class SqliteSleepRepository implements SleepRepository {
         `SELECT ${SELECT_COLUMNS} FROM sleep_records WHERE date = ? AND source = ?`,
         [n.date, n.source],
       );
-      if (!row) throw new Error('Запис не збережено');
+      if (!row) throw new Error(tr().errors.notSaved);
       return toRecord(row);
     });
   }

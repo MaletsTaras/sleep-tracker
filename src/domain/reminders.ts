@@ -13,7 +13,8 @@
  */
 
 import { addDays, diffDays, formatISO, parseISO, todayISO } from './dates';
-import { MONTHS_GENITIVE, WEEKDAYS_FULL } from './format';
+import { tr } from '../i18n';
+import { formatDayLong } from './format';
 import { nightKind } from './latency';
 import { recordTimes } from './sleepTimes';
 import { circularMean } from './timeStats';
@@ -135,7 +136,7 @@ export function atLocal(date: DateISO, minutes: number): number {
 }
 
 // ─────────────────────────────── Тексти ───────────────────────────────
-// Без роду («ви лягли», «записано»), щоб підходило всім. Варіанти обираються за датою — без випадковості,
+// Самі тексти — у словниках `i18n`. Варіанти обираються за датою — без випадковості,
 // тому тест і перерахунок завжди дають однаковий результат.
 
 interface Copy {
@@ -143,49 +144,15 @@ interface Copy {
   body: string;
 }
 
-const MORNING: Copy[] = [
-  { title: 'Доброго ранку', body: 'Скільки ви спали цієї ночі? Запишіть, поки пам’ятаєте.' },
-  { title: 'Нова ніч — новий запис', body: 'Пів хвилини: коли ви лягли й коли прокинулись.' },
-  { title: 'Як вам спалось?', body: 'Занотуйте ніч, щоб статистика була точною.' },
-];
-
-const FOLLOWUP: Copy[] = [
-  { title: 'Не забули про сон?', body: 'Нічного запису ще нема. Досить кількох дотиків.' },
-  { title: 'Ніч досі без запису', body: 'Внесіть її зараз, поки деталі не стерлися з пам’яті.' },
-  { title: 'Невеличке нагадування', body: 'Сон за цю ніч ще не записано. Додайте його — це швидко.' },
-];
-
-const EVENING: Copy[] = [
-  { title: 'Ще не пізно записати ніч', body: 'Сьогоднішній запис досі порожній. Згадайте, коли ви лягли й прокинулись.' },
-  { title: 'Останнє нагадування на сьогодні', body: 'Запишіть сон за минулу ніч — і вечір буде спокійнішим.' },
-  { title: 'Закриємо день?', body: 'Додайте запис про сон, щоб тиждень у статистиці не мав прогалин.' },
-];
-
 function pick<T>(pool: readonly T[], date: DateISO): T {
   const n = ((diffDays(date, '2000-01-01') % pool.length) + pool.length) % pool.length;
   return pool[n]!;
 }
 
-function longDay(date: DateISO): string {
-  const ymd = parseISO(date)!;
-  const weekday = WEEKDAYS_FULL[(new Date(ymd.y, ymd.m - 1, ymd.d).getDay() + 6) % 7]!;
-  return `${weekday}, ${ymd.d} ${MONTHS_GENITIVE[ymd.m - 1]!}`;
-}
-
 export function reminderCopy(kind: ReminderKind, date: DateISO): Copy {
-  switch (kind) {
-    case 'morning':
-      return pick(MORNING, date);
-    case 'followup':
-      return pick(FOLLOWUP, date);
-    case 'evening':
-      return pick(EVENING, date);
-    case 'missed':
-      return {
-        title: 'Вчорашня ніч без запису',
-        body: `Ви не додали сон за ${longDay(date)}. Запишіть його зараз, поки ще можна пригадати.`,
-      };
-  }
+  const texts = tr().notifications;
+  if (kind === 'missed') return { title: texts.missedTitle, body: texts.missedBody(formatDayLong(date)) };
+  return pick(texts[kind], date);
 }
 
 // ─────────────────────────────── План ───────────────────────────────

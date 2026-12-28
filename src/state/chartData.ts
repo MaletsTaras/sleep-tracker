@@ -2,6 +2,7 @@
  * Перетворення статистики на дані для графіків (чисті функції).
  */
 
+import { tr } from '../i18n';
 import { dayOf, monthOf } from '../domain/dates';
 import {
   capitalize,
@@ -9,9 +10,6 @@ import {
   formatDayMedium,
   formatDuration,
   formatMonthYear,
-  MONTHS_NOMINATIVE,
-  plural,
-  WEEKDAYS_FULL,
   weekdayLabels,
 } from '../domain/format';
 import type { PeriodKind, SeriesPoint } from '../domain/stats';
@@ -25,11 +23,13 @@ export function seriesToBars(series: readonly SeriesPoint[], kind: PeriodKind): 
     if (kind === 'month') label = isMonthAxisLabel(point.date) ? String(dayOf(point.date)) : '';
 
     let a11y: string;
+    const texts = tr().stats;
     if (kind === 'year') {
-      const month = MONTHS_NOMINATIVE[monthOf(point.date) - 1];
-      a11y = point.value === null ? `${month}: немає записів` : `${month}: у середньому ${formatDuration(point.value)}`;
+      const month = tr().dates.months[monthOf(point.date) - 1];
+      a11y = point.value === null ? texts.barNone(month) : texts.barAverage(month, formatDuration(point.value));
     } else {
-      a11y = point.value === null ? `${formatDayMedium(point.date)}: немає запису` : `${formatDayMedium(point.date)}: ${formatDuration(point.value)}`;
+      const day = formatDayMedium(point.date);
+      a11y = point.value === null ? texts.barNoneDay(day) : `${day}: ${formatDuration(point.value)}`;
     }
 
     return { key: point.date, label, value: point.value, future: point.future, a11y };
@@ -41,12 +41,12 @@ export function readoutFor(point: SeriesPoint, kind: PeriodKind): { title: strin
   if (kind === 'year') {
     return {
       title: formatMonthYear(point.date),
-      value: point.value === null ? 'Немає записів' : `${formatDuration(point.value)} у середньому`,
+      value: point.value === null ? tr().common.noRecords : tr().stats.valueOnAverage(formatDuration(point.value)),
     };
   }
   return {
     title: capitalize(formatDayLong(point.date)),
-    value: point.value === null ? 'Немає запису' : formatDuration(point.value),
+    value: point.value === null ? tr().common.noRecord : formatDuration(point.value),
   };
 }
 
@@ -58,7 +58,10 @@ export function weekdayBars(averages: readonly (number | null)[], weekStartsOn: 
       key: `wd${mon0}`,
       label,
       value,
-      a11y: value === null ? `${WEEKDAYS_FULL[mon0]}: немає даних` : `${WEEKDAYS_FULL[mon0]}: у середньому ${formatDuration(value)}`,
+      a11y:
+        value === null
+          ? tr().stats.barNoData(tr().dates.weekdaysFull[mon0])
+          : tr().stats.barAverage(tr().dates.weekdaysFull[mon0], formatDuration(value)),
     };
   });
 }
@@ -72,12 +75,12 @@ export function weekdayReadout(
 ): { title: string; value: string } | null {
   const day = weekdayLabels(weekStartsOn)[index];
   if (!day) return null;
-  const name = capitalize(WEEKDAYS_FULL[day.mon0]!);
+  const name = capitalize(tr().dates.weekdaysFull[day.mon0]!);
   const average = averages[day.mon0] ?? null;
   const count = counts[day.mon0] ?? 0;
-  if (average === null) return { title: name, value: 'Немає записів' };
+  if (average === null) return { title: name, value: tr().common.noRecords };
   return {
-    title: `${name} · ${count} ${plural(count, 'ніч', 'ночі', 'ночей')}`,
-    value: `${formatDuration(average)} у середньому`,
+    title: `${name} · ${tr().units.nights(count)}`,
+    value: tr().stats.valueOnAverage(formatDuration(average)),
   };
 }

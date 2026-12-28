@@ -14,11 +14,15 @@ import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 import { fontAssets } from './src/theme/typography';
 import { ErrorBoundary } from './src/ui/ErrorBoundary';
 import { ToastProvider } from './src/ui/Toast';
+import { resolveLanguage, setLanguage, tr } from './src/i18n';
+import { deviceLanguageCode } from './src/i18n/device';
 
 // Заставка лишається на екрані, доки не готові шрифти й база даних.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 configureNotifications();
+// До завантаження налаштувань (і на екрані помилки) — мова телефона.
+setLanguage(resolveLanguage('system', deviceLanguageCode()));
 
 const createRepository = () => createSqliteRepository();
 
@@ -75,9 +79,9 @@ function StartupError({ message, onRetry }: { message: string | null; onRetry: (
   return (
     <View style={{ flex: 1, backgroundColor: '#1C1B4B', justifyContent: 'center', padding: 24 }}>
       <StatusBar style="light" />
-      <NativeText style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', marginBottom: 8 }}>Не вдалося відкрити дані</NativeText>
+      <NativeText style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', marginBottom: 8 }}>{tr().errors.startTitle}</NativeText>
       <NativeText style={{ color: '#FFFFFFCC', fontSize: 15, lineHeight: 22, marginBottom: 12 }}>
-        Спробуйте ще раз. Якщо помилка повторюється, перезапустіть застосунок або телефон.
+        {tr().errors.startText}
       </NativeText>
       {message ? (
         <NativeText selectable style={{ color: '#FFFFFF99', fontSize: 12, lineHeight: 17, marginBottom: 20 }}>
@@ -89,7 +93,7 @@ function StartupError({ message, onRetry }: { message: string | null; onRetry: (
         onPress={onRetry}
         style={{ backgroundColor: '#FFFFFF', borderRadius: 27, height: 54, alignItems: 'center', justifyContent: 'center' }}
       >
-        <NativeText style={{ color: '#3A35C4', fontSize: 17, fontWeight: '600' }}>Спробувати знову</NativeText>
+        <NativeText style={{ color: '#3A35C4', fontSize: 17, fontWeight: '600' }}>{tr().errors.retry}</NativeText>
       </Pressable>
     </View>
   );

@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { tr } from '../i18n';
 
 interface State {
   error: Error | null;
@@ -17,7 +18,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('Помилка інтерфейсу:', error, info.componentStack);
+    console.error('UI error:', error, info.componentStack);
   }
 
   render() {
@@ -26,9 +27,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
     return (
       <View style={{ flex: 1, backgroundColor: '#1C1B4B', justifyContent: 'center', padding: 24 }}>
-        <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', marginBottom: 8 }}>Щось пішло не так</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', marginBottom: 8 }}>{tr().errors.crashTitle}</Text>
         <Text style={{ color: '#FFFFFFCC', fontSize: 15, lineHeight: 22, marginBottom: 16 }}>
-          Ваші записи в безпеці. Спробуйте відкрити екран ще раз. Якщо помилка повторюється, зробіть скриншот цього екрана й надішліть розробнику.
+          {tr().errors.crashText}
         </Text>
         <ScrollView style={{ maxHeight: 160, marginBottom: 20 }}>
           <Text selectable style={{ color: '#FFFFFF99', fontSize: 12, lineHeight: 17 }}>
@@ -40,7 +41,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           onPress={() => this.setState({ error: null })}
           style={{ backgroundColor: '#FFFFFF', borderRadius: 27, height: 54, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ color: '#3A35C4', fontSize: 17, fontWeight: '600' }}>Спробувати знову</Text>
+          <Text style={{ color: '#3A35C4', fontSize: 17, fontWeight: '600' }}>{tr().errors.retry}</Text>
         </Pressable>
       </View>
     );

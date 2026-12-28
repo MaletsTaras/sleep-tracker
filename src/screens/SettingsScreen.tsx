@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { Alert, Share, View } from 'react-native';
 
 import { createBackup, parseBackup } from '../domain/backup';
-import { formatDuration, formatMoment, formatRecords, plural } from '../domain/format';
+import { formatDuration, formatMoment, formatRecords } from '../domain/format';
 import {
   GOAL_MAX_MINUTES,
   GOAL_MIN_MINUTES,
@@ -27,24 +27,15 @@ import { Toggle } from '../ui/Toggle';
 import { useToast } from '../ui/Toast';
 import { LatencySettingsPanel } from './LatencyPanel';
 import { RemindersGroup } from './RemindersGroup';
-
-const THEME_OPTIONS: readonly SegmentOption<ThemePreference>[] = [
-  { value: 'system', label: 'Авто' },
-  { value: 'light', label: 'Світла' },
-  { value: 'dark', label: 'Темна' },
-];
-
-const WEEK_OPTIONS: readonly SegmentOption<'1' | '0'>[] = [
-  { value: '1', label: 'Пн' },
-  { value: '0', label: 'Нд' },
-];
+import { tr, type LanguagePreference } from '../i18n';
+import { Icon } from '../ui/Icon';
 
 function SoonPill() {
   const { colors } = useTheme();
   return (
     <View style={{ backgroundColor: colors.accentSoft, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 }}>
       <Text variant="caption" color="tint" style={{ fontFamily: fontFamilies.semibold }}>
-        Скоро
+        {tr().settings.soon}
       </Text>
     </View>
   );
@@ -52,6 +43,24 @@ function SoonPill() {
 
 export function SettingsScreen() {
   const toast = useToast();
+  const { colors } = useTheme();
+  const text = tr().settings;
+  const { common } = tr();
+  const themeOptions: readonly SegmentOption<ThemePreference>[] = [
+    { value: 'system', label: text.auto },
+    { value: 'light', label: text.light },
+    { value: 'dark', label: text.dark },
+  ];
+  const weekOptions: readonly SegmentOption<'1' | '0'>[] = [
+    { value: '1', label: tr().dates.weekdaysCap[0] },
+    { value: '0', label: tr().dates.weekdaysCap[6] },
+  ];
+  // Назви мов пишуться кожна своєю мовою, щоб свою можна було знайти з будь-якої.
+  const languages: readonly { value: LanguagePreference; label: string }[] = [
+    { value: 'system', label: text.languageSystem },
+    { value: 'uk', label: 'Українська' },
+    { value: 'en', label: 'English' },
+  ];
   const { records, settings, today, hasDemo, tipsStore, updateSettings, restoreBackup, eraseEverything } = useApp();
   const remoteTips = useRemoteTips(tipsStore);
   const demoControls = useDemoControls();
@@ -63,28 +72,26 @@ export function SettingsScreen() {
     try {
       await action();
     } catch (failure) {
-      toast.show(failure instanceof Error ? failure.message : 'Не вдалося виконати дію', 'info');
+      toast.show(failure instanceof Error ? failure.message : common.actionFailed, 'info');
     }
   };
-
-  const tipsCount = (count: number) => `${count} ${plural(count, 'порада', 'поради', 'порад')}`;
 
   const updateTips = async () => {
     if (remoteTips.busy) return;
     try {
       const { count } = await remoteTips.refresh();
       successHaptic();
-      toast.show(`З інтернету: ${tipsCount(count)}`);
+      toast.show(text.fromNet(count));
     } catch {
-      toast.show('Не вдалося завантажити. Перевірте інтернет', 'info');
+      toast.show(text.netFailed, 'info');
     }
   };
 
   const tipsStatus = remoteTips.busy
-    ? 'Завантажуємо…'
+    ? text.netLoading
     : remoteTips.status
-      ? `З інтернету: ${tipsCount(remoteTips.status.count)}, оновлено ${formatMoment(remoteTips.status.fetchedAt, today)}`
-      : 'З інтернету ще нічого не завантажено';
+      ? text.netUpdated(text.fromNet(remoteTips.status.count), formatMoment(remoteTips.status.fetchedAt, today))
+      : text.netNothing;
 
   const changeGoal = (delta: number) =>
     attempt(() =>
@@ -94,43 +101,43 @@ export function SettingsScreen() {
   const shareBackup = () =>
     attempt(async () => {
       if (realRecordCount === 0) {
-        toast.show('Поки немає записів для копії', 'info');
+        toast.show(text.noRecordsForBackup, 'info');
         return;
       }
-      await Share.share({ title: 'Резервна копія «Трекера сну»', message: createBackup(records, settings) });
+      await Share.share({ title: text.backupTitle, message: createBackup(records, settings) });
     });
 
   const copyBackup = () =>
     attempt(async () => {
       if (realRecordCount === 0) {
-        toast.show('Поки немає записів для копії', 'info');
+        toast.show(text.noRecordsForBackup, 'info');
         return;
       }
       await Clipboard.setStringAsync(createBackup(records, settings));
       successHaptic();
-      toast.show('Копію скопійовано. Вставте її в нотатки чи месенджер.');
+      toast.show(text.copied);
     });
 
   const restoreFromClipboard = () =>
     attempt(async () => {
       const parsed = parseBackup(await Clipboard.getStringAsync());
       if (!parsed.ok) {
-        Alert.alert('Не вдалося відновити', parsed.error);
+        Alert.alert(text.restoreFailed, parsed.error);
         return;
       }
-      const skipped = parsed.skipped > 0 ? ` Ще ${parsed.skipped} позначено як пошкоджені й пропущено.` : '';
+      const skipped = parsed.skipped > 0 ? ` ${text.skipped(parsed.skipped)}` : '';
       Alert.alert(
-        'Відновити з копії?',
-        `У копії ${formatRecords(parsed.records.length)}. Записи за ті самі дати буде замінено, решту ваших записів не чіпатимемо.${skipped}`,
+        text.restoreTitle,
+        `${text.restoreText(formatRecords(parsed.records.length))}${skipped}`,
         [
-          { text: 'Скасувати', style: 'cancel' },
+          { text: common.cancel, style: 'cancel' },
           {
-            text: 'Відновити',
+            text: text.restore,
             onPress: () =>
               attempt(async () => {
                 const result = await restoreBackup(parsed.records, parsed.settings);
                 successHaptic();
-                toast.show(`Відновлено: нових ${result.inserted}, оновлено ${result.updated}`);
+                toast.show(text.restored(result.inserted, result.updated));
               }),
           },
         ],
@@ -140,17 +147,17 @@ export function SettingsScreen() {
   const confirmErase = () => {
     warningHaptic();
     Alert.alert(
-      'Видалити всі дані?',
-      'Усі записи й налаштування буде видалено без можливості відновлення. Якщо вони ще потрібні, спершу зробіть резервну копію.',
+      text.eraseTitle,
+      text.eraseText,
       [
-        { text: 'Скасувати', style: 'cancel' },
+        { text: common.cancel, style: 'cancel' },
         {
-          text: 'Видалити все',
+          text: text.eraseAll,
           style: 'destructive',
           onPress: () =>
             attempt(async () => {
               await eraseEverything();
-              toast.show('Усі дані видалено');
+              toast.show(text.erased);
             }),
         },
       ],
@@ -158,11 +165,11 @@ export function SettingsScreen() {
   };
 
   return (
-    <Screen title="Параметри">
-      <ListGroup header="Сон" footer="Ціль враховується в кільці-місяці, на графіках і в підрахунку недосипу.">
+    <Screen title={text.title}>
+      <ListGroup header={text.sleep} footer={text.goalFooter}>
         <ListRow
           icon="target"
-          title="Ціль сну"
+          title={text.goal}
           subtitle={formatDuration(settings.goalMinutes)}
           right={
             <Stepper
@@ -170,18 +177,18 @@ export function SettingsScreen() {
               onIncrement={() => changeGoal(GOAL_STEP_MINUTES)}
               canDecrement={settings.goalMinutes > GOAL_MIN_MINUTES}
               canIncrement={settings.goalMinutes < GOAL_MAX_MINUTES}
-              decrementLabel="Зменшити ціль на 15 хвилин"
-              incrementLabel="Збільшити ціль на 15 хвилин"
+              decrementLabel={text.goalLess}
+              incrementLabel={text.goalMore}
             />
           }
         />
         <ListRow
           icon="calendar"
-          title="Початок тижня"
+          title={text.weekStart}
           right={
             <SegmentedControl
               style={{ width: 120 }}
-              options={WEEK_OPTIONS}
+              options={weekOptions}
               value={String(settings.weekStartsOn) as '1' | '0'}
               onChange={(value) => attempt(() => updateSettings({ weekStartsOn: Number(value) as WeekStart }))}
             />
@@ -189,18 +196,30 @@ export function SettingsScreen() {
         />
       </ListGroup>
 
+      <ListGroup header={text.language}>
+        {languages.map((item) => (
+          <ListRow
+            key={item.value}
+            icon={item.value === 'system' ? 'sliders' : 'info'}
+            title={item.label}
+            right={settings.language === item.value ? <Icon name="check" size={20} color={colors.tint} strokeWidth={2.4} /> : undefined}
+            onPress={() => attempt(() => updateSettings({ language: item.value }))}
+          />
+        ))}
+      </ListGroup>
+
       <LatencySettingsPanel />
 
       <RemindersGroup />
 
-      <ListGroup header="Вигляд">
+      <ListGroup header={text.appearance}>
         <ListRow
           icon="moon"
-          title="Тема"
+          title={text.theme}
           right={
             <SegmentedControl
               style={{ width: 204 }}
-              options={THEME_OPTIONS}
+              options={themeOptions}
               value={settings.theme}
               onChange={(value) => attempt(() => updateSettings({ theme: value }))}
             />
@@ -208,65 +227,65 @@ export function SettingsScreen() {
         />
         <ListRow
           icon="bulb"
-          title="Поради на головній"
-          subtitle="Нова порада чи факт кожні 2 години"
+          title={text.tipsOnHome}
+          subtitle={text.tipsOnHomeText}
           right={
             <Toggle
               value={settings.showTips}
               onValueChange={(value) => attempt(() => updateSettings({ showTips: value }))}
-              accessibilityLabel="Показувати поради на головній"
+              accessibilityLabel={text.showTips}
             />
           }
         />
         <ListRow
           icon="sparkles"
-          title="Нові поради з інтернету"
-          subtitle="Раз на добу застосунок завантажує публічний файл із порадами"
+          title={text.netTips}
+          subtitle={text.netTipsText}
           right={
             <Toggle
               value={settings.remoteTips}
               onValueChange={(value) => attempt(() => updateSettings({ remoteTips: value }))}
-              accessibilityLabel="Підвантажувати нові поради з інтернету"
+              accessibilityLabel={text.netTipsA11y}
             />
           }
         />
-        {settings.remoteTips ? <ListRow icon="refresh" title="Оновити зараз" subtitle={tipsStatus} onPress={updateTips} /> : null}
+        {settings.remoteTips ? <ListRow icon="refresh" title={text.refresh} subtitle={tipsStatus} onPress={updateTips} /> : null}
       </ListGroup>
 
-      <ListGroup header="Підключення" footer="Підключення годинника вже закладене в код і з’явиться в наступних оновленнях.">
-        <ListRow icon="watch" title="Годинник" subtitle="Da Fit → Health Connect" right={<SoonPill />} />
+      <ListGroup header={text.connections} footer={text.connectionsFooter}>
+        <ListRow icon="watch" title={text.watch} subtitle="Da Fit → Health Connect" right={<SoonPill />} />
       </ListGroup>
 
       <ListGroup
-        header="Дані"
-        footer="Копія — це звичайний текст. Надішліть його собі в нотатки чи месенджер, а на новому телефоні скопіюйте й оберіть «Відновити». Демонстраційні записи в копію не потрапляють."
+        header={text.data}
+        footer={text.dataFooter}
       >
-        <ListRow icon="upload" title="Надіслати копію" subtitle={formatRecords(realRecordCount)} onPress={shareBackup} chevron />
-        <ListRow icon="copy" title="Скопіювати копію" onPress={copyBackup} chevron />
-        <ListRow icon="download" title="Відновити з буфера обміну" onPress={restoreFromClipboard} chevron />
+        <ListRow icon="upload" title={text.send} subtitle={formatRecords(realRecordCount)} onPress={shareBackup} chevron />
+        <ListRow icon="copy" title={text.copy} onPress={copyBackup} chevron />
+        <ListRow icon="download" title={text.restoreClipboard} onPress={restoreFromClipboard} chevron />
         <ListRow
           icon="sparkles"
-          title={hasDemo ? 'Прибрати демонстраційні дані' : 'Заповнити демонстраційними даними'}
-          subtitle={hasDemo ? undefined : 'Понад рік даних для прикладу, їх можна прибрати однією кнопкою'}
+          title={hasDemo ? text.removeDemo : text.fillDemo}
+          subtitle={hasDemo ? undefined : text.fillDemoText}
           onPress={hasDemo ? demoControls.remove : demoControls.load}
         />
       </ListGroup>
 
       <ListGroup>
-        <ListRow icon="trash" title="Видалити всі дані" destructive onPress={confirmErase} />
+        <ListRow icon="trash" title={text.eraseRow} destructive onPress={confirmErase} />
       </ListGroup>
 
-      <ListGroup header="Про застосунок">
+      <ListGroup header={text.about}>
         <ListRow
           icon="info"
-          title="Версія"
+          title={text.version}
           right={
             <Text variant="body" color="secondaryLabel">
               {Constants.expoConfig?.version ?? '1.0.0'}
             </Text>
           }
         />
-        <ListRow icon="shield" title="Приватність" subtitle="Записи зберігаються лише на цьому телефоні й нікуди не надсилаються. З інтернету завантажуються тільки поради (це можна вимкнути)." />
+        <ListRow icon="shield" title={text.privacy} subtitle={text.privacyText} />
       </ListGroup>
     </Screen>
   );

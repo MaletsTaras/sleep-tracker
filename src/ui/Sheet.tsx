@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { springs, useReduceMotion } from './motion';
 import { Tap } from './Tap';
 import { Text } from './Text';
+import { tr } from '../i18n';
 
 export interface SheetProps {
   visible: boolean;
@@ -113,7 +114,7 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
       <SafeAreaProvider>
         <View style={{ flex: 1, justifyContent: 'flex-end' }}>
           <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay, opacity: fade }]}>
-            <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Закрити" />
+            <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={tr().common.close} />
           </Animated.View>
           <Animated.View
             onLayout={(event) => setSheetHeight(event.nativeEvent.layout.height)}
@@ -169,7 +170,7 @@ function SheetBody({ title, onClose, dragHandlers, children }: SheetBodyProps) {
           onPressIn={onClose}
           onPress={onClose}
           hitSlop={10}
-          accessibilityLabel="Закрити"
+          accessibilityLabel={tr().common.close}
           style={{ width: 32, height: 32, borderRadius: 16, marginTop: 2, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="close" size={16} color={colors.secondaryLabel} strokeWidth={2.4} />

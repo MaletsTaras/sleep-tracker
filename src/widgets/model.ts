@@ -1,6 +1,6 @@
 /** Що показують віджети: чисті функції над записами, без React і без Android. */
 import { addDays, weekdayMon0 } from '../domain/dates';
-import { WEEKDAYS_SHORT } from '../domain/format';
+import { tr } from '../i18n';
 import type { DateISO, SleepRecord } from '../domain/types';
 import { pickBySlot, slotIndex } from '../tips/rotation';
 import type { Tip } from '../tips/types';
@@ -40,8 +40,7 @@ export function buildSnapshot(input: {
 }): WidgetSnapshot {
   const week = Array.from({ length: 7 }, (_, index) => {
     const date = addDays(input.today, index - 6);
-    const short = WEEKDAYS_SHORT[weekdayMon0(date)];
-    return { date, label: short[0].toUpperCase() + short.slice(1), minutes: minutesOn(input.records, date) };
+    return { date, label: tr().dates.weekdaysCap[weekdayMon0(date)], minutes: minutesOn(input.records, date) };
   });
   const logged = week.flatMap((day) => (day.minutes === null ? [] : [day.minutes]));
   return {
