@@ -112,6 +112,10 @@ Gebaut mit Expo und React Native (TypeScript). Die Entwicklerdokumentation ist a
 
 [APK bauen](APK.md) · [Architektur](ARCHITECTURE.md) · [Änderungen (englisch)](../CHANGELOG.md) · [Alle Dokumente](INDEX.md)
 
+## Wie es entstanden ist
+
+Sleep Tracker wurde mithilfe künstlicher Intelligenz geschrieben (Claude von Anthropic). Der Autor legt die Anforderungen fest, testet die App auf einem echten Handy und trifft die Produktentscheidungen.
+
 ## Lizenz
 
 [MIT](../LICENSE). Die Schrift Inter steht unter der [SIL Open Font License](../assets/fonts/LICENSE-Inter.txt).
