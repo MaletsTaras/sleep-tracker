@@ -8,7 +8,7 @@ Ein ruhiges Offline-Schlaftagebuch für Android
 
 **Version 1.4.0**
 
-[![Release](https://img.shields.io/github/v/release/MaletsTaras/sleep-tracker)](https://github.com/MaletsTaras/sleep-tracker/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.4.0-0984E3)](https://github.com/MaletsTaras/sleep-tracker/releases/tag/v1.4.0)
 [![Downloads](https://img.shields.io/github/downloads/MaletsTaras/sleep-tracker/total)](https://github.com/MaletsTaras/sleep-tracker/releases)
 ![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
 [![License](https://img.shields.io/github/license/MaletsTaras/sleep-tracker)](../LICENSE)
