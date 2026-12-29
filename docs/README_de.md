@@ -23,33 +23,6 @@ Ein ruhiges Offline-Schlaftagebuch für Android
 
 Trage die letzte Nacht in wenigen Sekunden ein und sieh, wie du wirklich schläfst: pro Woche, Monat und Jahr. Kein Konto, keine Werbung, und deine Einträge bleiben auf deinem Handy.
 
-## Screenshots
-
-> Die Screenshots zeigen die englische Oberfläche.
-
-<p align="center">
-  <img src="screenshots/main_dark.jpg" width="24%" alt="main dark">
-  <img src="screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
-  <img src="screenshots/statistics_week_dark.jpg" width="24%" alt="statistics week dark">
-  <img src="screenshots/statistics_yeardots_dark.jpg" width="24%" alt="statistics yeardots dark">
-</p>
-
-<p align="center">
-  <img src="screenshots/history_dark.jpg" width="24%" alt="history dark">
-  <img src="screenshots/sleeprecord_hours_dark.jpg" width="24%" alt="sleeprecord hours dark">
-  <img src="screenshots/statistics_year_dark.jpg" width="24%" alt="statistics year dark">
-  <img src="screenshots/statistics_sleeproutine_dark.jpg" width="24%" alt="statistics sleeproutine dark">
-</p>
-
-### Helles und dunkles Design
-
-<p align="center">
-  <img src="screenshots/main_light.jpg" width="24%" alt="main light">
-  <img src="screenshots/main_dark.jpg" width="24%" alt="main dark">
-  <img src="screenshots/sleeprecord_time_light.jpg" width="24%" alt="sleeprecord time light">
-  <img src="screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
-</p>
-
 ## Funktionen
 
 - **Schnell eintragen** — nach Dauer oder nach Schlafenszeit und Aufwachzeit, für heute oder jeden vergangenen Tag
@@ -60,6 +33,36 @@ Trage die letzte Nacht in wenigen Sekunden ein und sieh, wie du wirklich schläf
 - **Widgets** — letzte Nacht, sieben Nächte und Tipp des Tages auf dem Startbildschirm
 - **Tipps und Fakten** — 391 integriert, dazu ein abschaltbarer Online-Feed
 - **Deine Daten** — Sicherung und Wiederherstellung als Text, Demo-Modus zum Ausprobieren
+
+[Alle Releases und Änderungen](../CHANGELOG.md)
+
+## Eintragen und Verlauf
+
+> Die Screenshots zeigen die englische Oberfläche.
+
+<p align="center">
+  <img src="screenshots/sleeprecord_time_dark.jpg" width="32%" alt="sleeprecord time dark">
+  <img src="screenshots/sleeprecord_hours_dark.jpg" width="32%" alt="sleeprecord hours dark">
+  <img src="screenshots/history_dark.jpg" width="32%" alt="history dark">
+</p>
+
+## Statistik
+
+<p align="center">
+  <img src="screenshots/statistics_week_dark.jpg" width="24%" alt="statistics week dark">
+  <img src="screenshots/statistics_year_dark.jpg" width="24%" alt="statistics year dark">
+  <img src="screenshots/statistics_yeardots_dark.jpg" width="24%" alt="statistics yeardots dark">
+  <img src="screenshots/statistics_sleeproutine_dark.jpg" width="24%" alt="statistics sleeproutine dark">
+</p>
+
+## Helles und dunkles Design
+
+<p align="center">
+  <img src="screenshots/main_light.jpg" width="24%" alt="main light">
+  <img src="screenshots/main_dark.jpg" width="24%" alt="main dark">
+  <img src="screenshots/sleeprecord_time_light.jpg" width="24%" alt="sleeprecord time light">
+  <img src="screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
+</p>
 
 ## Sprachen
 

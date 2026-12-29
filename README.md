@@ -23,31 +23,6 @@ A calm, offline sleep diary for Android
 
 Log last night in a few seconds and see how you really sleep: by week, month and year. No account, no ads, and your records stay on your phone.
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/main_dark.jpg" width="24%" alt="main dark">
-  <img src="docs/screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
-  <img src="docs/screenshots/statistics_week_dark.jpg" width="24%" alt="statistics week dark">
-  <img src="docs/screenshots/statistics_yeardots_dark.jpg" width="24%" alt="statistics yeardots dark">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/history_dark.jpg" width="24%" alt="history dark">
-  <img src="docs/screenshots/sleeprecord_hours_dark.jpg" width="24%" alt="sleeprecord hours dark">
-  <img src="docs/screenshots/statistics_year_dark.jpg" width="24%" alt="statistics year dark">
-  <img src="docs/screenshots/statistics_sleeproutine_dark.jpg" width="24%" alt="statistics sleeproutine dark">
-</p>
-
-### Light and dark themes
-
-<p align="center">
-  <img src="docs/screenshots/main_light.jpg" width="24%" alt="main light">
-  <img src="docs/screenshots/main_dark.jpg" width="24%" alt="main dark">
-  <img src="docs/screenshots/sleeprecord_time_light.jpg" width="24%" alt="sleeprecord time light">
-  <img src="docs/screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
-</p>
-
 ## Features
 
 - **Quick logging** — by duration, or by bedtime and wake-up time, for today or any past day
@@ -58,6 +33,34 @@ Log last night in a few seconds and see how you really sleep: by week, month and
 - **Widgets** — last night, seven nights and tip of the day on your home screen
 - **Tips and facts** — 391 built in, plus an optional online feed
 - **Your data** — text backup and restore, demo mode to try the app first
+
+[View all releases and changes](CHANGELOG.md)
+
+## Logging and history
+
+<p align="center">
+  <img src="docs/screenshots/sleeprecord_time_dark.jpg" width="32%" alt="sleeprecord time dark">
+  <img src="docs/screenshots/sleeprecord_hours_dark.jpg" width="32%" alt="sleeprecord hours dark">
+  <img src="docs/screenshots/history_dark.jpg" width="32%" alt="history dark">
+</p>
+
+## Statistics
+
+<p align="center">
+  <img src="docs/screenshots/statistics_week_dark.jpg" width="24%" alt="statistics week dark">
+  <img src="docs/screenshots/statistics_year_dark.jpg" width="24%" alt="statistics year dark">
+  <img src="docs/screenshots/statistics_yeardots_dark.jpg" width="24%" alt="statistics yeardots dark">
+  <img src="docs/screenshots/statistics_sleeproutine_dark.jpg" width="24%" alt="statistics sleeproutine dark">
+</p>
+
+## Light and dark themes
+
+<p align="center">
+  <img src="docs/screenshots/main_light.jpg" width="24%" alt="main light">
+  <img src="docs/screenshots/main_dark.jpg" width="24%" alt="main dark">
+  <img src="docs/screenshots/sleeprecord_time_light.jpg" width="24%" alt="sleeprecord time light">
+  <img src="docs/screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
+</p>
 
 ## Languages
 

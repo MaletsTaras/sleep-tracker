@@ -23,33 +23,6 @@
 
 Запишіть минулу ніч за кілька секунд і побачте, як ви спите насправді: за тиждень, місяць і рік. Без акаунта й реклами, а записи лишаються у вашому телефоні.
 
-## Скриншоти
-
-> Скриншоти поки англійською.
-
-<p align="center">
-  <img src="screenshots/main_dark.jpg" width="24%" alt="main dark">
-  <img src="screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
-  <img src="screenshots/statistics_week_dark.jpg" width="24%" alt="statistics week dark">
-  <img src="screenshots/statistics_yeardots_dark.jpg" width="24%" alt="statistics yeardots dark">
-</p>
-
-<p align="center">
-  <img src="screenshots/history_dark.jpg" width="24%" alt="history dark">
-  <img src="screenshots/sleeprecord_hours_dark.jpg" width="24%" alt="sleeprecord hours dark">
-  <img src="screenshots/statistics_year_dark.jpg" width="24%" alt="statistics year dark">
-  <img src="screenshots/statistics_sleeproutine_dark.jpg" width="24%" alt="statistics sleeproutine dark">
-</p>
-
-### Світла й темна теми
-
-<p align="center">
-  <img src="screenshots/main_light.jpg" width="24%" alt="main light">
-  <img src="screenshots/main_dark.jpg" width="24%" alt="main dark">
-  <img src="screenshots/sleeprecord_time_light.jpg" width="24%" alt="sleeprecord time light">
-  <img src="screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
-</p>
-
 ## Можливості
 
 - **Швидкий запис** — за тривалістю або за часом сну й пробудження, за сьогодні чи будь-який минулий день
@@ -60,6 +33,36 @@
 - **Віджети** — сон за ніч, сім ночей і порада дня на головному екрані
 - **Поради й факти** — 391 вбудований текст і стрічка з інтернету, яку можна вимкнути
 - **Ваші дані** — резервна копія текстом і демо-режим, щоб спершу спробувати
+
+[Усі релізи та зміни](../CHANGELOG.md)
+
+## Запис і історія
+
+> Скриншоти поки англійською.
+
+<p align="center">
+  <img src="screenshots/sleeprecord_time_dark.jpg" width="32%" alt="sleeprecord time dark">
+  <img src="screenshots/sleeprecord_hours_dark.jpg" width="32%" alt="sleeprecord hours dark">
+  <img src="screenshots/history_dark.jpg" width="32%" alt="history dark">
+</p>
+
+## Статистика
+
+<p align="center">
+  <img src="screenshots/statistics_week_dark.jpg" width="24%" alt="statistics week dark">
+  <img src="screenshots/statistics_year_dark.jpg" width="24%" alt="statistics year dark">
+  <img src="screenshots/statistics_yeardots_dark.jpg" width="24%" alt="statistics yeardots dark">
+  <img src="screenshots/statistics_sleeproutine_dark.jpg" width="24%" alt="statistics sleeproutine dark">
+</p>
+
+## Світла й темна теми
+
+<p align="center">
+  <img src="screenshots/main_light.jpg" width="24%" alt="main light">
+  <img src="screenshots/main_dark.jpg" width="24%" alt="main dark">
+  <img src="screenshots/sleeprecord_time_light.jpg" width="24%" alt="sleeprecord time light">
+  <img src="screenshots/sleeprecord_time_dark.jpg" width="24%" alt="sleeprecord time dark">
+</p>
 
 ## Мови
 
