@@ -52,7 +52,11 @@ sleep-tracker/
 ├── LICENSE
 ├── .gitignore
 ├── assets/                    іконка застосунку, адаптивна іконка, заставка, іконка сповіщень; шрифти в fonts/ (Inter, SIL OFL)
-├── docs/                      документація для розробників (індекс: docs/README.md)
+├── docs/                      документація для розробників (індекс: docs/INDEX.md)
+│   ├── INDEX.md               зміст документації
+│   ├── README_ua.md, README_de.md   презентація проєкту українською й німецькою
+│   ├── screenshots/           скриншоти для README
+│   ├── images/                логотип для README
 │   ├── APK.md, APK_ua.md      збірка й встановлення APK
 │   ├── ARCHITECTURE.md, ARCHITECTURE_ua.md   цей документ
 │   └── ROADMAP.md             плани: підключення годинника, стрічка порад з інтернету, інші ідеї

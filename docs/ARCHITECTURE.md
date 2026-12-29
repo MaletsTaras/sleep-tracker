@@ -52,7 +52,11 @@ sleep-tracker/
 ├── LICENSE
 ├── .gitignore
 ├── assets/                    app icon, adaptive icon, splash, notification icon; fonts in fonts/ (Inter, SIL OFL)
-├── docs/                      developer documentation (index: docs/README.md)
+├── docs/                      developer documentation (index: docs/INDEX.md)
+│   ├── INDEX.md               documentation index
+│   ├── README_ua.md, README_de.md   project overview in Ukrainian and German
+│   ├── screenshots/           screenshots used by the READMEs
+│   ├── images/                logo used by the READMEs
 │   ├── APK.md, APK_ua.md      building and installing the APK
 │   ├── ARCHITECTURE.md, ARCHITECTURE_ua.md   this document
 │   └── ROADMAP.md             plans: watch integration, internet tips feed, other ideas
