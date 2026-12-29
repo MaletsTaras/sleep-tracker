@@ -3,6 +3,7 @@
  * чи нотатки й потім вставити назад. Файли й дозволи на сховище не потрібні.
  */
 
+import { tr } from '../i18n';
 import { isValidISODate } from './dates';
 import { parseSettings } from './settings';
 import { parseTimes, recordTimes, sleepMinutes } from './sleepTimes';
@@ -60,25 +61,25 @@ function extractJsonObject(text: string): string | null {
 
 export function parseBackup(text: string): BackupParseResult {
   const candidate = extractJsonObject(text);
-  if (!candidate) return { ok: false, error: 'У буфері обміну немає резервної копії. Спершу скопіюйте її повністю.' };
+  if (!candidate) return { ok: false, error: tr().backup.empty };
 
   let data: unknown;
   try {
     data = JSON.parse(candidate);
   } catch {
-    return { ok: false, error: 'Текст схожий на копію, але пошкоджений. Скопіюйте її ще раз повністю.' };
+    return { ok: false, error: tr().backup.damaged };
   }
 
   if (typeof data !== 'object' || data === null) {
-    return { ok: false, error: 'Це не резервна копія «Трекера сну».' };
+    return { ok: false, error: tr().backup.notOurs };
   }
   const obj = data as Record<string, unknown>;
-  if (obj.app !== BACKUP_APP) return { ok: false, error: 'Це не резервна копія «Трекера сну».' };
+  if (obj.app !== BACKUP_APP) return { ok: false, error: tr().backup.notOurs };
   if (typeof obj.version !== 'number' || obj.version > BACKUP_VERSION) {
-    return { ok: false, error: 'Копію створено новішою версією застосунку. Оновіть застосунок і спробуйте знову.' };
+    return { ok: false, error: tr().backup.newer };
   }
-  if (!Array.isArray(obj.records)) return { ok: false, error: 'У копії немає списку записів.' };
-  if (obj.records.length > MAX_RECORDS) return { ok: false, error: 'У копії забагато записів.' };
+  if (!Array.isArray(obj.records)) return { ok: false, error: tr().backup.noList };
+  if (obj.records.length > MAX_RECORDS) return { ok: false, error: tr().backup.tooMany };
 
   // Останній запис для пари (дата, джерело) перемагає.
   const byKey = new Map<string, SleepInput>();
@@ -107,18 +108,19 @@ export function parseBackup(text: string): BackupParseResult {
 
   const records = [...byKey.values()];
   if (records.length === 0 && skipped > 0) {
-    return { ok: false, error: 'У копії немає жодного коректного запису.' };
+    return { ok: false, error: tr().backup.noneValid };
   }
 
   let settings: Partial<Settings> | null = null;
   if (typeof obj.settings === 'object' && obj.settings !== null) {
     const raw = obj.settings as Record<string, unknown>;
     const asStrings: Record<string, string> = {};
-    for (const key of ['goalMinutes', 'theme', 'weekStartsOn', 'showTips', 'remoteTips', 'entryMode', 'autoLatency', 'reminders', 'heatByMonth']) {
+    for (const key of ['language', 'goalMinutes', 'theme', 'weekStartsOn', 'showTips', 'remoteTips', 'entryMode', 'autoLatency', 'reminders', 'heatByMonth']) {
       if (raw[key] !== undefined) asStrings[key] = String(raw[key]);
     }
     const parsed = parseSettings(asStrings);
     settings = {};
+    if (asStrings.language !== undefined) settings.language = parsed.language;
     if (asStrings.goalMinutes !== undefined) settings.goalMinutes = parsed.goalMinutes;
     if (asStrings.theme !== undefined) settings.theme = parsed.theme;
     if (asStrings.weekStartsOn !== undefined) settings.weekStartsOn = parsed.weekStartsOn;

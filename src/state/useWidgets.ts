@@ -14,7 +14,7 @@ import { useApp } from './AppContext';
  * і відкриває форму запису, коли натиснуто «Записати» на віджеті.
  */
 export function useWidgets(onAdd: () => void) {
-  const { records, settings, today, tipsStore } = useApp();
+  const { records, settings, today, tipsStore, language } = useApp();
   const add = useRef(onAdd);
   add.current = onAdd;
 
@@ -34,7 +34,7 @@ export function useWidgets(onAdd: () => void) {
     };
     run();
     return onRemoteTipsUpdated(run);
-  }, [records, settings, today, tipsStore]);
+  }, [records, settings, today, tipsStore, language]);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return undefined;

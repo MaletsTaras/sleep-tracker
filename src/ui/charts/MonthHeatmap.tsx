@@ -10,6 +10,7 @@ import { fontFamilies } from '../../theme/typography';
 import { selectionHaptic } from '../haptics';
 import { Text } from '../Text';
 import { HEAT_INK, HeatLegend, nightValue, Swatch, weekdayLabel } from './heatShared';
+import { tr } from '../../i18n';
 
 const GAP = 6;
 const MAX_CELL = 40;
@@ -110,7 +111,7 @@ export function MonthHeatmap({ heatmap, month, weekStartsOn }: MonthHeatmapProps
           accessibilityLiveRegion="polite"
           style={{ flex: 1, fontFamily: selected ? fontFamilies.semibold : fontFamilies.regular }}
         >
-          {selected ? `${formatDayMedium(selected.date)} · ${nightValue(selected)}` : 'Торкніться дня, щоб побачити ніч'}
+          {selected ? `${formatDayMedium(selected.date)} · ${nightValue(selected)}` : tr().heat.tapDay}
         </Text>
       </View>
       <HeatLegend />

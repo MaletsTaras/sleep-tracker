@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
 import { WHEEL_ROWS, Wheel } from './Wheel';
+import { tr } from '../i18n';
 
 export interface DurationPickerProps {
   /** Тривалість у хвилинах (0..1439). */
@@ -33,8 +34,8 @@ export function DurationPicker({ minutes, onChange, itemHeight = 44 }: DurationP
         }}
       />
       <View style={{ flex: 1, flexDirection: 'row' }}>
-        <Wheel count={24} value={hours} unit="год" label="Години" itemHeight={itemHeight} onChange={(h) => onChange(h * 60 + mins)} />
-        <Wheel count={60} value={mins} unit="хв" label="Хвилини" pad itemHeight={itemHeight} onChange={(m) => onChange(hours * 60 + m)} />
+        <Wheel count={24} value={hours} unit={tr().units.h} label={tr().entry.hours} itemHeight={itemHeight} onChange={(h) => onChange(h * 60 + mins)} />
+        <Wheel count={60} value={mins} unit={tr().units.min} label={tr().entry.minutes} pad itemHeight={itemHeight} onChange={(m) => onChange(hours * 60 + m)} />
       </View>
     </View>
   );

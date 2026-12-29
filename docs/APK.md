@@ -1,282 +1,292 @@
-# Як отримати APK і встановити застосунок на телефон
+# How to get the APK and install the app on your phone
 
-Ця інструкція веде від папки з проєктом до працюючого «Трекера сну» на вашому Android-телефоні. Знати Android чи програмування не потрібно: усе робиться кількома командами в терміналі та кількома натисканнями на сайті expo.dev.
+> Ukrainian version: [APK_ua.md](APK_ua.md)
 
-**Як це працює.** Телефон не вміє перетворити вихідний код на програму. Це робить безкоштовний хмарний сервіс Expo — EAS Build: ви відправляєте йому проєкт, за 10–60 хвилин отримуєте готовий файл `.apk` і встановлюєте його на телефон так само, як будь-яку програму. Android Studio на комп’ютері не потрібна.
+This guide takes you from the project folder to a working **Sleep Tracker** on your Android phone. No Android or programming knowledge is needed: it's a few terminal commands and a few clicks on expo.dev.
 
-> **Чесне застереження.** Код перевірено автотестами (166 тестів логіки й бази даних) і в браузерному стенді, що імітує екран телефона. Але в середовищі, де писався застосунок, не вдалося встановити справжні пакети Expo / React Native й запустити його на реальному телефоні. Тому під час першої збірки можливі дрібні проблеми (наприклад, версії пакетів). Крок 3 нижче якраз для цього; а якщо збірка зупиниться з помилкою — скопіюйте кінець її журналу й надішліть у чат, помилку виправимо (див. розділ «Якщо щось пішло не так»).
+**How it works.** A phone can't turn source code into an app by itself. A free cloud service, Expo's EAS Build, does that: you send it the project, after 10–60 minutes you get a ready `.apk` file, and you install it like any other app. You don't need Android Studio on your computer.
 
----
+> **Honest caveat.** The code is covered by automated tests (170 tests of logic and the database) and by a browser harness that imitates the phone screen. Version 1.3.2 was built with EAS and tested on a real phone. Version 1.4.0 (English interface) has **not yet been checked on a real phone**, so small issues are possible. If the build stops with an error, copy the end of its log and [open an issue](https://github.com/MaletsTaras/sleep-tracker/issues) (see "If something goes wrong" below).
 
-## Зміст
+**Where to get the project.** Clone the repository from GitHub (`git clone https://github.com/MaletsTaras/sleep-tracker.git`) or download it as a ZIP from the repository page. Until v1.4.0 is merged into `main`, build from the branch `feature/v1.4.0-language` (`git checkout feature/v1.4.0-language`).
 
-0. [Що потрібно підготувати](#0-що-потрібно-підготувати)
-1. [Розпакуйте проєкт і відкрийте термінал](#1-розпакуйте-проєкт-і-відкрийте-термінал)
-2. [Встановіть залежності](#2-встановіть-залежності)
-3. [Узгодьте версії пакетів з Expo](#3-узгодьте-версії-пакетів-з-expo)
-4. [За бажанням: запустіть автотести](#4-за-бажанням-запустіть-автотести)
-5. [Задайте власний ідентифікатор застосунку](#5-задайте-власний-ідентифікатор-застосунку)
-6. [Встановіть EAS CLI й увійдіть в акаунт](#6-встановіть-eas-cli-й-увійдіть-в-акаунт)
-7. [Запустіть збірку APK](#7-запустіть-збірку-apk)
-8. [Дочекайтеся й завантажте APK](#8-дочекайтеся-й-завантажте-apk)
-9. [Встановіть на телефон](#9-встановіть-на-телефон)
-10. [Перший запуск](#10-перший-запуск)
-11. [Оновлення застосунку](#оновлення-застосунку)
-12. [Резервна копія даних](#резервна-копія-даних)
-13. [Обмеження безкоштовного плану](#обмеження-безкоштовного-плану)
-14. [Нове правило Google для «сторонніх» APK](#нове-правило-google-для-сторонніх-apk)
-15. [Швидка розробка з перезавантаженням на льоту](#швидка-розробка-з-перезавантаженням-на-льоту)
-16. [Якщо щось пішло не так](#якщо-щось-пішло-не-так)
+**Shortcut: a ready APK.** If the repository page has a release with an APK attached (**Releases** on the right side of the page), you can download the APK from there and go straight to [step 9](#9-install-on-the-phone). You can skip steps 1–8 in that case.
 
 ---
 
-## 0. Що потрібно підготувати
+## Contents
 
-| Що | Деталі |
+0. [What you need](#0-what-you-need)
+1. [Get the project and open a terminal](#1-get-the-project-and-open-a-terminal)
+2. [Install the dependencies](#2-install-the-dependencies)
+3. [Align package versions with Expo](#3-align-package-versions-with-expo)
+4. [Optional: run the automated tests](#4-optional-run-the-automated-tests)
+5. [Check the app identifier](#5-check-the-app-identifier)
+6. [Install EAS CLI and sign in](#6-install-eas-cli-and-sign-in)
+7. [Start the APK build](#7-start-the-apk-build)
+8. [Wait for the build and download the APK](#8-wait-for-the-build-and-download-the-apk)
+9. [Install on the phone](#9-install-on-the-phone)
+10. [First launch](#10-first-launch)
+11. [Updating the app](#updating-the-app)
+12. [Backing up your data](#backing-up-your-data)
+13. [Free plan limits](#free-plan-limits)
+14. [Google's new rule for "sideloaded" APKs](#googles-new-rule-for-sideloaded-apks)
+15. [Fast development with live reload](#fast-development-with-live-reload)
+16. [If something goes wrong](#if-something-goes-wrong)
+
+---
+
+## 0. What you need
+
+| What | Details |
 |---|---|
-| Комп’ютер | Windows 10/11, macOS або Linux з доступом до інтернету |
-| Node.js | версія **22.13 або новіша** (підійде поточна LTS) — завантажте з [nodejs.org](https://nodejs.org). Перевірка: `node -v` |
-| Акаунт Expo | безкоштовний, реєстрація на [expo.dev/signup](https://expo.dev/signup) (потрібна електронна пошта; підтвердіть її з листа) |
-| Телефон | Android 7.0 або новіший |
-| Час | перша збірка — від 20 хвилин до години (більшість часу — черга безкоштовного плану) |
+| Computer | Windows 10/11, macOS or Linux with internet access |
+| Node.js | version **22.13 or newer** (the current LTS is fine) — download from [nodejs.org](https://nodejs.org). Check with `node -v` |
+| Expo account | free, sign up at [expo.dev/signup](https://expo.dev/signup) (you need an e-mail address; confirm it from the e-mail) |
+| Phone | Android 7.0 or newer |
+| Time | the first build takes from 20 minutes to an hour (most of it is the queue on the free plan) |
 
-Платити нічого не потрібно. Акаунт розробника Google Play (25 $) потрібен лише для публікації в магазині — для встановлення на власний телефон він не потрібен.
+Nothing has to be paid. A Google Play developer account ($25) is needed only to publish in the store — it is not needed to install the app on your own phone.
 
 ---
 
-## 1. Розпакуйте проєкт і відкрийте термінал
+## 1. Get the project and open a terminal
 
-1. Розпакуйте архів `sleep-tracker.zip` у будь-яку папку, наприклад `Документи\sleep-tracker`.
-2. Відкрийте термінал **у цій папці**:
-   - **Windows 11:** у Провіднику відкрийте папку `sleep-tracker`, клацніть правою кнопкою на порожньому місці й оберіть «Відкрити в Терміналі».
-   - **Windows 10:** у Провіднику відкрийте папку, у рядку адреси напишіть `cmd` і натисніть Enter.
-   - **macOS:** Термінал → `cd ` і перетягніть папку у вікно → Enter.
-3. Перевірте, що Node.js встановлено:
+1. Clone the repository or unpack the ZIP into any folder, for example `Documents\sleep-tracker`.
+2. Open a terminal **inside this folder**:
+   - **Windows 11:** in File Explorer open the `sleep-tracker` folder, right-click an empty spot and choose "Open in Terminal".
+   - **Windows 10:** in File Explorer open the folder, type `cmd` in the address bar and press Enter.
+   - **macOS:** Terminal → type `cd ` and drag the folder into the window → Enter.
+3. Check that Node.js is installed:
 
    ```bash
    node -v
    ```
 
-   Має показати `v22.13.0` або вище. Якщо версія нижча, встановіть новішу з [nodejs.org](https://nodejs.org) і відкрийте термінал заново.
+   It should print `v22.13.0` or higher. If the version is lower, install a newer one from [nodejs.org](https://nodejs.org) and reopen the terminal.
 
-> **Windows PowerShell:** якщо замість результату бачите «running scripts is disabled on this system», виконайте один раз `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` і підтвердіть. Або користуйтеся звичайною командною стрічкою (`cmd`) — там цієї проблеми немає.
+> **Windows PowerShell:** if you see "running scripts is disabled on this system", run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and confirm. Or use the plain command prompt (`cmd`), which doesn't have this problem.
 
 ---
 
-## 2. Встановіть залежності
+## 2. Install the dependencies
 
 ```bash
 npm install
 ```
 
-Команда завантажить усі потрібні бібліотеки у папку `node_modules` (2–5 хвилин). Це нормально, якщо з’являться жовті попередження (`npm warn`). Червоні помилки (`npm error`) — див. [«Якщо щось пішло не так»](#якщо-щось-пішло-не-так).
+This downloads all the libraries into the `node_modules` folder (2–5 minutes). Yellow warnings (`npm warn`) are normal. Red errors (`npm error`) — see [«If something goes wrong»](#if-something-goes-wrong).
 
 ---
 
-## 3. Узгодьте версії пакетів з Expo
+## 3. Align package versions with Expo
 
 ```bash
 npx expo install --fix
 npx expo-doctor
 ```
 
-- **Перша команда** сама підбирає для вашого Expo SDK 57 точні сумісні версії всіх пакетів і змінює їх у `package.json`. Версії в проєкті записано за документацією, але без реальної перевірки встановленням — тож цей крок страхує від найпоширенішої причини невдалих збірок.
-- **Друга команда** перевіряє проєкт на типові проблеми. Якщо вона повідомляє про помилки (✖) — виправте їх за підказками в тексті або надішліть мені їх у чат. Попередження про недоступність мережі чи мовні налаштування можна ігнорувати.
+- **The first command** picks the exact versions of all packages that are compatible with your Expo SDK 57 and updates them in `package.json`. The versions in the project were written from the documentation, but were not checked by a real install here — so this step guards against the most common cause of failed builds.
+- **The second command** checks the project for typical problems. If it reports errors (✖), fix them following the hints in the text, or [open an issue](https://github.com/MaletsTaras/sleep-tracker/issues). Warnings about network access or language settings can be ignored.
 
 ---
 
-## 4. За бажанням: запустіть автотести
+## 4. Optional: run the automated tests
 
 ```bash
 npm test
 ```
 
-Очікуваний підсумок: `pass 166`, `fail 0`. Тести перевіряють підрахунок статистики, дати, резервні копії, роботу з базою даних SQLite, ротацію порад тощо. Вони не потрібні для збірки, але підтверджують, що логіка працює на вашій версії Node.
+Expected summary: `pass 170`, `fail 0`. The tests check statistics, dates, backups, the SQLite database, tip rotation, translations and so on. They are not needed for the build, but they confirm that the logic works on your Node version.
 
-Команда `npm run typecheck` перевіряє типи. Якщо вона покаже помилки типів, це **не** завадить збірці APK (під час збірки типи не перевіряються), але сповістіть мене, я виправлю.
+`npm run typecheck` checks the types. If it reports type errors, that **does not** stop the APK build (types aren't checked during the build), but report it in an [issue](https://github.com/MaletsTaras/sleep-tracker/issues) and it will be fixed.
 
 ---
 
-## 5. Задайте власний ідентифікатор застосунку
+## 5. Check the app identifier
 
-Кожен Android-застосунок має унікальний ідентифікатор (пакет). У файлі `app.json` він такий:
+Every Android app has a unique identifier (the package name). In `app.json` the current one is:
 
 ```json
 "android": {
-  "package": "com.sleeptracker.app",
+  "package": "com.slexxpy.sleeptracker.app",
 ```
 
-Для особистого використання можна залишити як є. Але краще замінити на свій, наприклад `com.ivan.sleeptracker` (латинські малі літери, цифри та крапки; мінімум дві частини, кожна починається з літери).
+Keep it as it is. You can change it to your own (for example `com.ivan.sleeptracker`: lowercase Latin letters, digits and dots, at least two parts, each starting with a letter), but only **before the first build**.
 
-> **Зробіть це до першої збірки.** До ідентифікатора прив’язується ключ підпису. Якщо змінити його пізніше, Android вважатиме новий файл іншим застосунком: він встановиться поруч зі старим, а дані не перенесуться.
+> **Do this before the first build.** The signing key is tied to the identifier. If you change it later, Android treats the new file as a different app: it installs next to the old one and the data is not transferred.
 
 ---
 
-## 6. Встановіть EAS CLI й увійдіть в акаунт
+## 6. Install EAS CLI and sign in
 
 ```bash
 npm install --global eas-cli
 eas login
 ```
 
-`eas login` попросить електронну пошту (або ім’я користувача) і пароль від акаунта Expo. Перевірити, що вхід виконано: `eas whoami`.
+`eas login` asks for your e-mail (or username) and your Expo password. To check that you're signed in: `eas whoami`.
 
-Якщо не хочете встановлювати програму глобально, замість `eas …` можна писати `npx eas-cli@latest …` (наприклад, `npx eas-cli@latest login`).
+If you don't want to install the program globally, write `npx eas-cli@latest …` instead of `eas …` (for example `npx eas-cli@latest login`).
 
 ---
 
-## 7. Запустіть збірку APK
+## 7. Start the APK build
+
 set EAS_NO_VCS=1 - то крч треба кодний раз вводити бро
+
 ```bash
 eas build --platform android --profile preview
 ```
 
-Скорочено: `npm run build:apk`.
+Shortcut: `npm run build:apk`.
 
-Профіль `preview` уже налаштовано в `eas.json` так, щоб на виході був саме **`.apk`** (звичайний файл, який можна встановити напряму), а не `.aab` (формат для Google Play, який напряму не встановлюється).
+The `preview` profile is already set up in `eas.json` so that the output is an **`.apk`** (a normal file you can install directly), not an `.aab` (the format for Google Play, which can't be installed directly).
 
-Під час першого запуску термінал поставить кілька запитань:
+On the first run the terminal asks a few questions:
 
-| Запитання | Відповідь |
+| Question | Answer |
 |---|---|
-| `Would you like to automatically create an EAS project for @ваше-ім’я/sleep-tracker?` | **Y** — створить проєкт у вашому акаунті й допише в `app.json` блок `extra.eas.projectId`. Залишайте його |
-| `Generate a new Android Keystore?` | **Y** — буде створено ключ підпису й збережено в акаунті Expo |
-| Пропозиція ініціалізувати git або закомітити зміни | можна погодитися (**Y**) або відмовитися — git не обов’язковий |
+| `Would you like to automatically create an EAS project for @your-name/sleep-tracker?` | **Y** — creates the project in your account and adds `extra.eas.projectId` to `app.json`. Keep it |
+| `Generate a new Android Keystore?` | **Y** — creates the signing key and stores it in your Expo account |
+| An offer to initialize git or commit the changes | you can accept (**Y**) or decline — git is not required |
 
-> **Ключ підпису (keystore) — це «паспорт» вашого застосунку.** Кожне оновлення має бути підписане тим самим ключем, інакше Android не встановить його поверх старої версії. EAS зберігає ключ у вашому акаунті; не видаляйте проєкт на expo.dev. Резервну копію ключа можна завантажити командою `eas credentials`.
+> **The signing key (keystore) is the "passport" of your app.** Every update must be signed with the same key, otherwise Android won't install it over the old version. EAS keeps the key in your account; don't delete the project on expo.dev. You can download a backup of the key with `eas credentials`.
 
-Після відправлення з’явиться посилання на сторінку збірки. Термінал можна закрити — збірка триває в хмарі.
-
----
-
-## 8. Дочекайтеся й завантажте APK
-
-1. Відкрийте посилання зі збірки або зайдіть на [expo.dev](https://expo.dev) → ваш акаунт → **Projects** → **sleep-tracker** → **Builds**.
-2. Статус пройде шлях *In queue* → *In progress* → *Finished*. На безкоштовному плані черга має низький пріоритет: від кількох хвилин до години й більше. Сама збірка триває 10–20 хвилин.
-3. Коли статус *Finished*, на сторінці збірки з’являться кнопка завантаження (**Install** / **Download**) і QR-код.
+After you send the build, a link to the build page appears. You can close the terminal — the build keeps running in the cloud.
 
 ---
 
-## 9. Встановіть на телефон
+## 8. Wait for the build and download the APK
 
-Найпростіше — зробити все на самому телефоні:
-
-1. Відкрийте сторінку збірки на телефоні (надішліть собі посилання в Telegram, Viber чи листом) **або** наведіть камеру на QR-код зі сторінки на комп’ютері.
-2. Натисніть **Install / Download** і завантажте файл `.apk`.
-   - Chrome може попередити, що файл такого типу здатний пошкодити пристрій, — оберіть «Все одно завантажити» (Download anyway). Це стандартне повідомлення для будь-якого APK.
-3. Відкрийте завантажений файл (сповіщення про завантаження або застосунок «Файли»).
-4. Android попросить дозволити встановлення з цього джерела (**«Встановлення невідомих програм»** / «Install unknown apps»). Увімкніть перемикач для браузера чи файлового менеджера, з якого відкриваєте файл, і поверніться назад.
-5. Натисніть **Встановити**.
-   - Google Play Protect може попередити про невідомого розробника або запропонувати перевірити застосунок. Торкніться **«Детальніше»** → **«Все одно встановити»** (назви кнопок трохи різняться залежно від версії Android). Це очікувано: застосунок не з Google Play, а ваш власний.
-6. Натисніть **Відкрити**.
-
-Інші способи: завантажити `.apk` на комп’ютер і скопіювати на телефон кабелем чи через Google Диск; або встановити з комп’ютера командою `adb install назва-файлу.apk` (потрібен USB-кабель, налагодження за USB і програма `adb`).
-
-Після встановлення дозвіл на «невідомі програми» для браузера можна вимкнути назад.
+1. Open the link from the build, or go to [expo.dev](https://expo.dev) → your account → **Projects** → **sleep-tracker** → **Builds**.
+2. The status goes *In queue* → *In progress* → *Finished*. On the free plan the queue has a low priority: from a few minutes to an hour or more. The build itself takes 10–20 minutes.
+3. When the status is *Finished*, the build page shows a download button (**Install** / **Download**) and a QR code.
 
 ---
 
-## 10. Перший запуск
+## 9. Install on the phone
 
-- Застосунок називається **«Трекер сну»**, іконка — місяць на фіолетовому тлі.
-- На головному екрані натисніть **«Записати сон»** (або кнопку «+» внизу), оберіть години й хвилини барабанами чи швидкими кнопками, натисніть **«Зберегти»**.
-- Хочете побачити, як виглядає статистика, не вводячи нічого? Натисніть **«Подивитися на прикладі»** — з’являться 90 демонстраційних днів. Їх позначено, і їх можна прибрати однією кнопкою: *Параметри → Прибрати демонстраційні дані*. Власні записи при цьому не зачіпаються.
-- Віджети на головний екран: довгий дотик по порожньому місцю → «Віджети» → «Трекер сну». Є три: «Сон за ніч» (з кнопкою «Записати»), «Сім ночей» і «Порада дня».
-- Усі дані зберігаються **лише на телефоні** й нікуди не надсилаються.
-- Застосунок попросить дозвіл на сповіщення. Перевірити їх: *Параметри → Нагадування → «Надіслати пробне сповіщення»* — прийде за кілька секунд.
+The easiest way is to do everything on the phone itself:
 
----
+1. Open the build page on the phone (send yourself the link in Telegram, Viber or by e-mail) **or** point the phone's camera at the QR code on the computer screen.
+2. Tap **Install / Download** and download the `.apk` file.
+   - Chrome may warn that this type of file can harm your device — choose "Download anyway". This is the standard warning for any APK.
+3. Open the downloaded file (from the download notification or the Files app).
+4. Android will ask to allow installation from this source (**"Install unknown apps"**). Switch it on for the browser or file manager you opened the file from, then go back.
+5. Tap **Install**.
+   - Google Play Protect may warn about an unknown developer or offer to scan the app. Tap **"More details"** → **"Install anyway"** (button names differ slightly between Android versions). This is expected: the app is not from Google Play, it's your own.
+6. Tap **Open**.
 
-## Оновлення застосунку
+Other ways: download the `.apk` to the computer and copy it to the phone with a cable or through Google Drive; or install from the computer with `adb install file-name.apk` (needs a USB cable, USB debugging and the `adb` tool).
 
-Після змін у коді (або після вмикання нових можливостей, див. [ROADMAP.md](ROADMAP.md)):
-
-1. Запустіть `eas build --platform android --profile preview` ще раз (новий пакет не створюйте — тільки команда).
-2. Завантажте новий `.apk` і відкрийте його на телефоні — він встановиться **поверх** старого, **дані збережуться**. Видаляти старий застосунок не треба.
-
-Профіль `preview` має `autoIncrement: true`: номер збірки (versionCode) зростає автоматично, тому Android завжди сприймає новий файл як оновлення.
-
-Якщо Android пише «Застосунок не встановлено» — зазвичай це означає, що ключ підпису чи ідентифікатор пакета відрізняються від уже встановленої версії. У такому разі: зробіть [резервну копію](#резервна-копія-даних), видаліть старий застосунок і встановіть новий. Дані тоді відновлюються з копії.
+After installing, you can switch "Install unknown apps" off again for that browser.
 
 ---
 
-## Резервна копія даних
+## 10. First launch
 
-Дані лежать у пам’яті застосунку. **Видалення застосунку (або «Очистити дані») стирає їх.** Автоматичній копії Android не варто довіряти — зробіть власну:
-
-1. *Параметри → Дані → «Надіслати копію»*: оберіть, куди надіслати (нотатки, «Збережені» в Telegram, пошта). Копія — це звичайний текст.
-2. Або *«Скопіювати копію»* і вставте текст у нотатки.
-3. На новому телефоні (або після перевстановлення): скопіюйте цей текст → *Параметри → «Відновити з буфера обміну»*. Записи з копії додаються до наявних; якщо за якусь дату запис уже є, він замінюється значенням із копії. Решта записів не зачіпається.
-
-Зробіть копію перед зміною телефона, перевстановленням і видаленням застосунку.
-
----
-
-## Обмеження безкоштовного плану
-
-За даними сторінки [expo.dev/pricing](https://expo.dev/pricing) на жовтень 2026 року, безкоштовний план EAS Build має такі обмеження:
-
-- до **15 збірок Android на місяць** (лічильник оновлюється щомісяця);
-- **низький пріоритет черги** — очікування може тривати довго;
-- **45 хвилин** на одну збірку (цього вистачає з запасом).
-
-Щоб не витрачати збірки даремно: перед кожною перевіряйте `npx expo-doctor` і `npm test`, а за потреби частих змін скористайтеся [швидкою розробкою](#швидка-розробка-з-перезавантаженням-на-льоту). Актуальні ліміти завжди дивіться на сайті.
-
-Альтернатива хмарі — локальна збірка (`eas build --platform android --profile preview --local`). Вона потребує встановлених Android SDK та NDK і офіційно підтримується на macOS і Linux, але не на Windows. Для більшості випадків хмарна збірка простіша.
+- The app is called **Sleep Tracker** (in the Ukrainian interface «Трекер сну»); the icon is a moon on a purple background.
+- Language: by default the app follows the phone's language — Ukrainian on a Ukrainian phone, English otherwise. You can change it in *Settings → Language*.
+- On the home screen, tap **"Log sleep"** (or the "+" button at the bottom), choose hours and minutes with the wheels or quick buttons, then tap **"Save"**.
+- Want to see the statistics without entering anything? Tap **"See an example"** — 400 days of demo data appear (about 150 of them also come as "watch" records, so the watch switch in the statistics becomes visible). They are marked as demo, and you can remove them with one button: *Settings → Data → "Remove demo data"*. Your own records are not touched.
+- Widgets for the home screen: long-press an empty spot → "Widgets" → "Sleep Tracker". There are three: "Last night" (with a "Log sleep" button), "Seven nights" and "Tip of the day".
+- All data is stored **only on the phone** and is not sent anywhere.
+- The app asks for permission to send notifications. To check them: *Settings → Reminders → "Send a test notification"* — it arrives within a few seconds.
 
 ---
 
-## Нове правило Google для «сторонніх» APK
+## Updating the app
 
-Google запроваджує **верифікацію розробників Android**: із часом на сертифікованих пристроях встановлюватимуться лише застосунки від верифікованих розробників. Станом на жовтень 2026 року (за [офіційною сторінкою Google](https://developer.android.com/developer-verification)):
+After code changes (or after switching on new features, see [ROADMAP.md](ROADMAP.md)):
 
-- **30 вересня 2026** захист почав діяти для користувачів у **Бразилії, Індонезії, Сінгапурі та Таїланді**;
-- **глобально** — у **2027** році;
-- для продвинутих користувачів передбачено «розширений режим» (advanced flow) встановлення неверифікованих застосунків;
-- для любителів і тих, хто ділиться застосунком із рідними, Google пропонує **безкоштовний обліковий запис «обмеженого розповсюдження»**: до 20 пристроїв, без державних документів (потрібні лише Google-акаунт з двоетапною перевіркою і платіжний профіль). Деталі: [developer.android.com/developer-verification/guides/limited-distribution](https://developer.android.com/developer-verification/guides/limited-distribution).
+1. Run `eas build --platform android --profile preview` again (don't create a new package — just run the command).
+2. Download the new `.apk` and open it on the phone — it installs **over** the old one and **the data is kept**. You don't need to delete the old app.
 
-**Що це означає для вас:** в Україні зараз нічого не змінюється, і встановлення власного APK працює як описано вище. Якщо у 2027 році обмеження дійдуть до вашого регіону, скористайтеся безкоштовним обліковим записом обмеженого розповсюдження або розширеним режимом. Правила Google можуть змінитися, тому перевіряйте офіційну сторінку.
+The `preview` profile has `autoIncrement: true`: the build number (versionCode) grows automatically, so Android always treats the new file as an update.
+
+If Android says "App not installed" — this usually means the signing key or the package identifier differs from the installed version. In that case: make a [backup](#backing-up-your-data), delete the old app and install the new one. The data can then be restored from the backup.
 
 ---
 
-## Швидка розробка з перезавантаженням на льоту
+## Backing up your data
 
-Збирати APK заради кожної дрібної правки довго. Для частих змін зробіть **development build** (одноразово) — окремий застосунок, який підключається до комп’ютера й оновлюється миттєво:
+The data lives in the app's storage. **Deleting the app (or "Clear data") erases it.** Don't rely on Android's automatic backup — make your own:
+
+1. *Settings → Data → "Send backup"*: choose where to send it (notes, Telegram "Saved messages", e-mail). The copy is plain text.
+2. Or *"Copy backup"* and paste the text into your notes.
+3. On the new phone (or after reinstalling): copy this text → *Settings → Data → "Restore from clipboard"*. Records from the copy are added to the existing ones; if a record for some date already exists, it is replaced by the value from the copy. Other records are not touched.
+
+Make a copy before changing your phone, reinstalling or deleting the app.
+
+---
+
+## Free plan limits
+
+According to [expo.dev/pricing](https://expo.dev/pricing) as of October 2026, the free EAS Build plan has these limits:
+
+- up to **15 Android builds per month** (the counter resets monthly);
+- **low queue priority** — waiting can take a long time;
+- **45 minutes** per build (more than enough).
+
+To avoid wasting builds: before each one run `npx expo-doctor` and `npm test`, and if you change things often, use [fast development](#fast-development-with-live-reload). Always check the current limits on the website.
+
+The alternative to the cloud is a local build (`eas build --platform android --profile preview --local`). It needs the Android SDK and NDK installed and is officially supported on macOS and Linux, but not on Windows. For most cases the cloud build is simpler.
+
+---
+
+## Google's new rule for "sideloaded" APKs
+
+Google is introducing **Android developer verification**: over time, only apps from verified developers will be installable on certified devices. As of October 2026 (according to [Google's official page](https://developer.android.com/developer-verification)):
+
+- **30 September 2026** — the protection started for users in **Brazil, Indonesia, Singapore and Thailand**;
+- **globally** — in **2027**;
+- for advanced users there is an "advanced flow" for installing unverified apps;
+- for hobbyists and for sharing with family, Google offers a free **"limited distribution" account**: up to 20 devices, no government documents needed (you need a Google account with two-step verification and a payment profile). Details: [developer.android.com/developer-verification/guides/limited-distribution](https://developer.android.com/developer-verification/guides/limited-distribution).
+
+**What it means for you:** in Ukraine nothing changes for now, and installing your own APK works as described above. If the restrictions reach your region in 2027, use the free limited-distribution account or the advanced flow. Google's rules may change, so check the official page.
+
+---
+
+## Fast development with live reload
+
+Building an APK for every small change takes a long time. For frequent changes make a **development build** (once) — a separate app that connects to the computer and updates instantly:
 
 ```bash
 eas build --platform android --profile development
 ```
 
-Встановіть отриманий `.apk` на телефон (так само, як у кроці 9), а потім на комп’ютері:
+Install the resulting `.apk` on the phone (as in step 9), then on the computer run:
 
 ```bash
 npx expo start --dev-client
 ```
 
-Телефон і комп’ютер мають бути в одній Wi-Fi мережі. Відкрийте встановлений development-застосунок, і він підключиться до комп’ютера; зміни коду з’являтимуться на екрані телефона за секунди.
+The phone and the computer must be on the same Wi-Fi network. Open the installed development app and it connects to the computer; code changes appear on the phone's screen within seconds.
 
-**Чому не Expo Go?** Готовий застосунок Expo Go працює лише з певною версією SDK (у магазині вона іноді відстає від найновішої) і не підтримує додаткові нативні модулі. А вони знадобляться, зокрема, для Health Connect (годинник). Тому в цьому проєкті Expo Go не використовується.
+**Why not Expo Go?** The ready-made Expo Go app works only with a certain SDK version (in the store it sometimes lags behind the newest one) and doesn't support extra native modules. We'll need them, for example, for Health Connect (the watch). That's why this project doesn't use Expo Go.
 
 ---
 
-## Якщо щось пішло не так
+## If something goes wrong
 
-**Як надіслати помилку.** На сторінці збірки на expo.dev відкрийте етап, що позначений червоним (*Install dependencies*, *Run gradlew* чи *Bundle JavaScript*), скопіюйте останні 30–40 рядків журналу й надішліть у чат.
+**How to report an error.** On the build page at expo.dev, open the step marked in red (*Install dependencies*, *Run gradlew* or *Bundle JavaScript*), copy the last 30–40 lines of the log and [open an issue](https://github.com/MaletsTaras/sleep-tracker/issues) with them.
 
-| Проблема | Що робити |
+| Problem | What to do |
 |---|---|
-| `npm install`: помилка `EBADENGINE` або «Unsupported engine» | Node.js занадто старий. Встановіть версію 22.13 або новішу |
-| `npm install`: `ERESOLVE unable to resolve dependency tree` | Виконайте `npm install --legacy-peer-deps`, потім `npx expo install --fix` |
-| `eas` «не розпізнано як команду» | Закрийте й відкрийте термінал заново; або користуйтеся `npx eas-cli@latest …` |
-| PowerShell: «running scripts is disabled» | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` або запустіть `cmd` |
-| Збірка падає на етапі *Install dependencies* | Майже завжди — несумісні версії пакетів. Виконайте `npx expo install --fix` і `npx expo-doctor`, виправте зауваження й запустіть збірку знову |
-| Збірка падає на *Run gradlew* | Надішліть кінець журналу — це вже питання до коду або налаштувань |
-| Збірка падає на *Bundle JavaScript* | Помилка в коді застосунку (JavaScript). Надішліть текст помилки |
-| Повідомлення про вичерпання ліміту збірок | Безкоштовні збірки цього місяця закінчилися. Зачекайте нового місяця, збирайте локально (див. вище) або перейдіть на платний план |
-| Android: «Застосунок не встановлено» | Див. [Оновлення застосунку](#оновлення-застосунку): ключ підпису чи пакет інші, або мало місця на телефоні |
-| Android: встановлення заблоковано | Дозвольте «Встановлення невідомих програм» для браузера чи «Файлів» (крок 9) |
-| Застосунок вилітає одразу після запуску | Зробіть знімок екрана чи опишіть, що бачите. Якщо побачили екран «Не вдалося запустити» з кнопкою «Спробувати знову» — перепишіть текст помилки з нього |
-| Не приходять нагадування | Перевірте дозвіл (*Параметри → Нагадування*). На деяких телефонах (Xiaomi, Huawei, Samsung тощо) вимкніть для застосунку економію заряду, інакше система їх затримує чи скасовує |
-| Дати чи час «зсунулись» | Застосунок рахує за місцевим часом телефона; перевірте, що на телефоні правильний часовий пояс |
+| `npm install`: `EBADENGINE` or "Unsupported engine" | Node.js is too old. Install version 22.13 or newer |
+| `npm install`: `ERESOLVE unable to resolve dependency tree` | Run `npm install --legacy-peer-deps`, then `npx expo install --fix` |
+| `eas` is "not recognized as a command" | Close and reopen the terminal; or use `npx eas-cli@latest …` |
+| PowerShell: "running scripts is disabled" | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` or use `cmd` |
+| EAS complains about uncommitted changes in git | Run the build with `EAS_NO_VCS=1` set (see step 7) |
+| Build fails at *Install dependencies* | Almost always incompatible package versions. Run `npx expo install --fix` and `npx expo-doctor`, fix the notes and start the build again |
+| Build fails at *Run gradlew* | Send the end of the log — this is a question about the code or the settings |
+| Build fails at *Bundle JavaScript* | An error in the app's code (JavaScript). Send the error text |
+| A message about the build limit being used up | The free builds for this month are gone. Wait for next month, build locally (see above) or switch to a paid plan |
+| Android: "App not installed" | See [Updating the app](#updating-the-app): the signing key or the package differs, or there is not enough space on the phone |
+| Android: installation is blocked | Allow "Install unknown apps" for the browser or Files (step 9) |
+| The app closes right after launch | Take a screenshot or describe what you see. If you see a "Couldn't start" screen with a "Try again" button, copy the error text from it |
+| Reminders don't arrive | Check the permission (*Settings → Reminders*). On some phones (Xiaomi, Huawei, Samsung, etc.) turn off battery saving for the app, otherwise the system delays or cancels them |
+| Dates or times are "shifted" | The app counts in the phone's local time; check that the phone's time zone is correct |
 
-Корисні команди: `eas whoami` (хто увійшов), `eas build:list` (список збірок), `eas credentials` (ключі підпису), `npx expo-doctor` (перевірка проєкту).
+Useful commands: `eas whoami` (who is signed in), `eas build:list` (list of builds), `eas credentials` (signing keys), `npx expo-doctor` (project check).

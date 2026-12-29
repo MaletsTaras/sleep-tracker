@@ -3,12 +3,13 @@ import { View } from 'react-native';
 import { clockTimeLabel } from '../state/selectors';
 import { useTheme } from '../theme/ThemeProvider';
 import { fontFamilies } from '../theme/typography';
-import { TIP_KIND_LABELS, type Tip } from '../tips/types';
+import type { Tip } from '../tips/types';
 import { Card } from './Card';
 import { CrossFade } from './CrossFade';
 import { Icon } from './Icon';
 import { Tap } from './Tap';
 import { Text } from './Text';
+import { tr } from '../i18n';
 
 export interface TipCardProps {
   tip: Tip;
@@ -40,7 +41,7 @@ export function TipCard({ tip, nextAt, onAnother }: TipCardProps) {
             <Icon name={isFact ? 'sparkles' : 'bulb'} size={18} color={colors.tint} />
           </View>
           <Text variant="subhead" color="tint" style={{ fontFamily: fontFamilies.semibold }}>
-            {TIP_KIND_LABELS[tip.kind]}
+            {tr().tips[tip.kind]}
           </Text>
         </View>
         <Text variant="body" accessibilityLiveRegion="polite">
@@ -49,12 +50,12 @@ export function TipCard({ tip, nextAt, onAnother }: TipCardProps) {
       </CrossFade>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }}>
         <Text variant="footnote" color="secondaryLabel" style={{ flex: 1 }}>
-          {`Наступна — о ${clockTimeLabel(nextAt)}`}
+          {tr().tips.next(clockTimeLabel(nextAt))}
         </Text>
         {onAnother ? (
-          <Tap onPress={onAnother} haptic="selection" hitSlop={10} accessibilityLabel="Показати іншу пораду" style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Tap onPress={onAnother} haptic="selection" hitSlop={10} accessibilityLabel={tr().tips.showAnother} style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text variant="footnote" color="tint" style={{ fontFamily: fontFamilies.semibold }}>
-              Ще одна
+              {tr().tips.another}
             </Text>
             <Icon name="chevronRight" size={14} color={colors.tint} strokeWidth={2.4} />
           </Tap>

@@ -66,6 +66,8 @@ export interface RemoteTipsDeps {
   url: string;
   fetchImpl: FetchLike;
   store: KeyValueStore;
+  /** Ключ кешу; за замовчуванням — український. */
+  cacheKey?: string;
   now?: () => number;
   /** Як довго кеш вважається свіжим. За замовчуванням — доба. */
   maxAgeMs?: number;
@@ -101,7 +103,7 @@ export class RemoteTipsProvider implements TipsProvider {
 
   private async readCache(): Promise<CacheEntry | null> {
     try {
-      const raw = await this.deps.store.get(CACHE_KEY);
+      const raw = await this.deps.store.get(this.deps.cacheKey ?? CACHE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw) as CacheEntry;
       const feed = parseTipsFeed({ version: 1, tips: parsed.tips });
@@ -147,7 +149,7 @@ export class RemoteTipsProvider implements TipsProvider {
       const feed = parseTipsFeed(await response.json());
       if (!feed || feed.tips.length === 0) throw new Error('Порожня або некоректна стрічка');
       const entry: CacheEntry = { fetchedAt: now, tips: feed.tips };
-      await this.deps.store.set(CACHE_KEY, JSON.stringify(entry));
+      await this.deps.store.set(this.deps.cacheKey ?? CACHE_KEY, JSON.stringify(entry));
       listeners.forEach((listener) => listener());
       return entry;
     } finally {

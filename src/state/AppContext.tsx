@@ -22,6 +22,8 @@ import { getEnabledSources } from '../integrations/registry';
 import { syncSource, type SyncResult } from '../integrations/sync';
 import type { KeyValueStore } from '../tips/types';
 import { useToday } from './useToday';
+import { resolveLanguage, setLanguage, tr, type Language } from '../i18n';
+import { useDeviceLanguageCode } from '../i18n/device';
 
 export type LoadStatus = 'loading' | 'ready' | 'error';
 
@@ -36,6 +38,8 @@ export interface AppContextValue {
   error: string | null;
   records: readonly SleepRecord[];
   settings: Settings;
+  /** Мова інтерфейсу зараз; додавайте в залежності `useMemo`, де будуються тексти. */
+  language: Language;
   today: DateISO;
   /** Серії рахуються за ручними записами. */
   streaks: StreakInfo;
@@ -65,7 +69,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 function messageOf(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
-  return 'Невідома помилка';
+  return tr().errors.unknown;
 }
 
 export interface AppProviderProps {
@@ -86,6 +90,9 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const today = useToday();
+  // Мову ставимо під час малювання: усі тексти нижче по дереву беруться вже нею.
+  const language = resolveLanguage(settings.language, useDeviceLanguageCode());
+  setLanguage(language);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,7 +122,7 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
 
   const repo = useCallback((): SleepRepository => {
     const current = repoRef.current;
-    if (!current) throw new Error('База даних ще не готова');
+    if (!current) throw new Error(tr().errors.dbNotReady);
     return current;
   }, []);
 
@@ -258,6 +265,7 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
       error,
       records,
       settings,
+      language,
       today,
       streaks,
       demo,
@@ -279,6 +287,7 @@ export function AppProvider({ createRepository, children }: AppProviderProps) {
       error,
       records,
       settings,
+      language,
       today,
       streaks,
       demo,

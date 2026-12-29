@@ -14,6 +14,7 @@ declare const window: any;
 const params = new URLSearchParams(window.location.search);
 window.__scheme = params.get('scheme') ?? 'light';
 window.__reduceMotion = params.get('reduce') === '1';
+window.__locale = params.get('lang') ?? 'uk';
 
 /** Власні (не демо) записи з часами й ручним засинанням: на них «вчиться» оцінка. Число записів — з параметра `n`. */
 function learnSet(today: string, count: number) {

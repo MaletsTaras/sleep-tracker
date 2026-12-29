@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { monthOf, yearOf } from '../domain/dates';
-import { formatDayMedium, formatDays, formatDuration, formatPercent, formatTimeOfDay, plural } from '../domain/format';
+import { formatDayMedium, formatDays, formatDuration, formatPercent, formatTimeOfDay } from '../domain/format';
 import { buildYearHeatmap } from '../domain/heatmap';
 import {
   canGoNext,
@@ -15,7 +15,7 @@ import {
   type PeriodKind,
 } from '../domain/stats';
 import { computeTimeStats } from '../domain/timeStats';
-import { SOURCE_LABELS, type DateISO, type SourceId } from '../domain/types';
+import { type DateISO, type SourceId } from '../domain/types';
 import { useApp } from '../state/AppContext';
 import { readoutFor, seriesToBars, weekdayBars, weekdayReadout } from '../state/chartData';
 import { buildInsights, dayValuesFor, hasSource } from '../state/selectors';
@@ -39,29 +39,7 @@ import { SegmentedControl, type SegmentOption } from '../ui/SegmentedControl';
 import { Tap } from '../ui/Tap';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
-
-const KIND_OPTIONS: readonly SegmentOption<PeriodKind>[] = [
-  { value: 'week', label: 'Тиждень' },
-  { value: 'month', label: 'Місяць' },
-  { value: 'year', label: 'Рік' },
-];
-
-const SOURCE_OPTIONS: readonly SegmentOption<SourceId>[] = [
-  { value: 'manual', label: SOURCE_LABELS.manual },
-  { value: 'watch', label: SOURCE_LABELS.watch },
-];
-
-const VERSUS: Record<PeriodKind, string> = {
-  week: 'проти минулого тижня',
-  month: 'проти минулого місяця',
-  year: 'проти минулого року',
-};
-
-const CURRENT: Record<PeriodKind, string> = {
-  week: 'Поточний тиждень',
-  month: 'Поточний місяць',
-  year: 'Поточний рік',
-};
+import { tr } from '../i18n';
 
 export interface StatsScreenProps {
   onAdd: (date?: DateISO) => void;
@@ -69,7 +47,18 @@ export interface StatsScreenProps {
 
 export function StatsScreen({ onAdd }: StatsScreenProps) {
   const { colors } = useTheme();
-  const { records, settings, today, updateSettings } = useApp();
+  const { records, settings, today, updateSettings, language } = useApp();
+  const text = tr().stats;
+  const { common } = tr();
+  const kindOptions: readonly SegmentOption<PeriodKind>[] = [
+    { value: 'week', label: text.week },
+    { value: 'month', label: text.month },
+    { value: 'year', label: text.year },
+  ];
+  const sourceOptions: readonly SegmentOption<SourceId>[] = [
+    { value: 'manual', label: tr().sources.manual },
+    { value: 'watch', label: tr().sources.watch },
+  ];
   const demoControls = useDemoControls();
 
   const [kind, setKind] = useState<PeriodKind>('week');
@@ -91,13 +80,13 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const period = useMemo(() => getPeriod(kind, anchor, settings.weekStartsOn), [kind, anchor, settings.weekStartsOn]);
   const stats = useMemo(
     () => computeStats(days, period, { today, goalMinutes: settings.goalMinutes }),
-    [days, period, today, settings.goalMinutes],
+    [days, period, today, settings.goalMinutes, language],
   );
 
   const current = isCurrentPeriod(period, today);
-  const bars = useMemo(() => seriesToBars(stats.series, kind), [stats.series, kind]);
-  const weekdays = useMemo(() => weekdayBars(stats.weekdayAverages, settings.weekStartsOn), [stats.weekdayAverages, settings.weekStartsOn]);
-  const insights = useMemo(() => buildInsights(stats), [stats]);
+  const bars = useMemo(() => seriesToBars(stats.series, kind), [stats.series, kind, language]);
+  const weekdays = useMemo(() => weekdayBars(stats.weekdayAverages, settings.weekStartsOn), [stats.weekdayAverages, settings.weekStartsOn, language]);
+  const insights = useMemo(() => buildInsights(stats), [stats, language]);
   // Сітка «в крапках» є в місяці та році; джерело (мої записи / годинник) те саме, що й у решти статистики.
   const heatmap = useMemo(
     () => (kind !== 'week' ? buildYearHeatmap(days, yearOf(period.start), today, settings.weekStartsOn) : null),
@@ -115,11 +104,11 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const maxBucket = Math.max(0, ...stats.buckets.map((bucket) => bucket.count));
   const bucketRows: HBarRow[] = stats.buckets.map((bucket) => ({
     key: bucket.key,
-    label: `${bucket.label} год`,
+    label: text.bucket(bucket.label),
     count: bucket.count,
     valueText: bucket.count > 0 ? formatDays(bucket.count) : '—',
     strong: bucket.count > 0 && bucket.count === maxBucket,
-    a11y: `${bucket.label} годин сну: ${formatDays(bucket.count)}`,
+    a11y: text.bucketA11y(bucket.label, formatDays(bucket.count)),
   }));
 
   const changeKind = (next: PeriodKind) => {
@@ -131,15 +120,15 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
   const std = stats.stdDevMinutes;
 
   return (
-    <Screen title="Статистика">
-      <SegmentedControl options={KIND_OPTIONS} value={kind} onChange={changeKind} />
-      {showSourceSwitch ? <SegmentedControl style={{ marginTop: 10 }} options={SOURCE_OPTIONS} value={source} onChange={setSource} /> : null}
+    <Screen title={text.title}>
+      <SegmentedControl options={kindOptions} value={kind} onChange={changeKind} />
+      {showSourceSwitch ? <SegmentedControl style={{ marginTop: 10 }} options={sourceOptions} value={source} onChange={setSource} /> : null}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 14 }}>
         <Tap
           onPress={() => setAnchor(shiftAnchor(kind, anchor, -1))}
           haptic="selection"
-          accessibilityLabel="Попередній період"
+          accessibilityLabel={text.prevPeriod}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="chevronLeft" size={22} color={colors.tint} strokeWidth={2.2} />
@@ -150,12 +139,12 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
           </Text>
           {current ? (
             <Text variant="footnote" color="secondaryLabel">
-              {CURRENT[kind]}
+              {text.current[kind]}
             </Text>
           ) : (
-            <Tap onPress={() => setAnchor(today)} hitSlop={8} accessibilityLabel="Повернутися до сьогодні">
+            <Tap onPress={() => setAnchor(today)} hitSlop={8} accessibilityLabel={text.backToToday}>
               <Text variant="footnote" color="tint" style={{ fontFamily: fontFamilies.semibold }}>
-                До сьогодні
+                {text.toToday}
               </Text>
             </Tap>
           )}
@@ -164,7 +153,7 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
           onPress={() => setAnchor(shiftAnchor(kind, anchor, 1))}
           disabled={!canGoNext(period, today)}
           haptic="selection"
-          accessibilityLabel="Наступний період"
+          accessibilityLabel={text.nextPeriod}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="chevronRight" size={22} color={colors.tint} strokeWidth={2.2} />
@@ -175,21 +164,21 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
         hasAnyRecords ? (
           <EmptyState
             icon="calendar"
-            title="Немає записів за цей період"
-            message="Оберіть інший період або додайте запис за потрібну дату."
+            title={text.emptyPeriod}
+            message={text.emptyPeriodText}
           >
-            <Button title="Додати запис" icon="plus" onPress={() => onAdd(stats.period.end < today ? stats.period.end : today)} />
+            <Button title={common.addRecord} icon="plus" onPress={() => onAdd(stats.period.end < today ? stats.period.end : today)} />
           </EmptyState>
         ) : (
           <EmptyState
             icon="chart"
-            title="Поки що немає даних"
-            message="Додайте перший запис — і тут з’явиться статистика за тиждень, місяць і рік."
+            title={text.emptyAll}
+            message={text.emptyAllText}
           >
             {activeSource === 'manual' ? (
               <>
-                <Button title="Додати запис" icon="plus" onPress={() => onAdd(today)} />
-                <Button title="Подивитися на прикладі" variant="plain" onPress={demoControls.load} style={{ marginTop: 6 }} />
+                <Button title={common.addRecord} icon="plus" onPress={() => onAdd(today)} />
+                <Button title={common.seeExample} variant="plain" onPress={demoControls.load} style={{ marginTop: 6 }} />
               </>
             ) : null}
           </EmptyState>
@@ -198,7 +187,7 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
         <>
           <Card padding={20}>
             <Text variant="subhead" color="secondaryLabel">
-              Середня тривалість сну
+              {text.average}
             </Text>
             <View style={{ marginTop: 6 }}>
               <Duration minutes={stats.averageMinutes ?? 0} variant="metricXL" />
@@ -206,11 +195,11 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
               {stats.deltaMinutes !== null ? (
                 <View style={{ marginRight: 10, marginBottom: 4 }}>
-                  <DeltaBadge minutes={stats.deltaMinutes} suffix={VERSUS[kind]} />
+                  <DeltaBadge minutes={stats.deltaMinutes} suffix={text.versus[kind]} />
                 </View>
               ) : null}
               <Text variant="footnote" color="secondaryLabel" style={{ marginBottom: 4 }}>
-                {`Записано ${stats.loggedDays} з ${stats.elapsedDays} ${plural(stats.elapsedDays, 'дня', 'днів', 'днів')}`}
+                {text.logged(stats.loggedDays, stats.elapsedDays)}
               </Text>
             </View>
           </Card>
@@ -218,10 +207,10 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
           <Card style={{ marginTop: layout.gap }}>
             <View style={{ marginBottom: 12 }}>
               <Text variant="footnote" color="secondaryLabel">
-                {readout ? readout.title : kind === 'year' ? 'Середнє за місяцями' : 'Тривалість сну по днях'}
+                {readout ? readout.title : kind === 'year' ? text.byMonths : text.byDays}
               </Text>
               <Text variant="title3">
-                {readout ? readout.value : stats.averageMinutes !== null ? `У середньому ${formatDuration(stats.averageMinutes)}` : '—'}
+                {readout ? readout.value : stats.averageMinutes !== null ? text.onAverage(formatDuration(stats.averageMinutes)) : '—'}
               </Text>
             </View>
             <BarChart data={bars} goal={settings.goalMinutes} selectedIndex={selected} onSelect={setSelected} />
@@ -230,23 +219,23 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
                 <Line x1={0} x2={22} y1={2} y2={2} stroke={colors.chartGoal} strokeWidth={1.5} strokeDasharray="5,4" />
               </Svg>
               <Text variant="footnote" color="secondaryLabel">
-                {`Ціль: ${formatDuration(settings.goalMinutes)}`}
+                {common.goal(formatDuration(settings.goalMinutes))}
               </Text>
             </View>
           </Card>
 
-          <SectionTitle title="Підсумки" />
+          <SectionTitle title={text.summary} />
           <View style={{ flexDirection: 'row' }}>
             <Tile
               style={{ flex: 1, marginRight: layout.gap / 2 }}
-              label="Типова ніч"
+              label={text.typical}
               icon="moon"
               value={stats.medianMinutes !== null ? <Duration minutes={stats.medianMinutes} /> : <Text variant="metricM">—</Text>}
-              caption="Медіана"
+              caption={text.median}
             />
             <Tile
               style={{ flex: 1, marginLeft: layout.gap / 2 }}
-              label="Найдовший сон"
+              label={text.longest}
               icon="sun"
               value={stats.longest ? <Duration minutes={stats.longest.minutes} /> : <Text variant="metricM">—</Text>}
               caption={stats.longest ? formatDayMedium(stats.longest.date) : undefined}
@@ -255,30 +244,30 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
           <View style={{ flexDirection: 'row', marginTop: layout.gap }}>
             <Tile
               style={{ flex: 1, marginRight: layout.gap / 2 }}
-              label="Найкоротший сон"
+              label={text.shortest}
               icon="bed"
               value={stats.shortest ? <Duration minutes={stats.shortest.minutes} /> : <Text variant="metricM">—</Text>}
               caption={stats.shortest ? formatDayMedium(stats.shortest.date) : undefined}
             />
             <Tile
               style={{ flex: 1, marginLeft: layout.gap / 2 }}
-              label="Ціль досягнуто"
+              label={text.goalTile}
               icon="target"
-              value={<Metric value={String(stats.goalMetDays)} unit={`з ${stats.loggedDays}`} />}
-              caption={stats.goalMetRate !== null ? `${formatPercent(stats.goalMetRate)} ночей` : undefined}
+              value={<Metric value={String(stats.goalMetDays)} unit={text.of(stats.loggedDays)} />}
+              caption={stats.goalMetRate !== null ? text.ofNights(formatPercent(stats.goalMetRate)) : undefined}
             />
           </View>
           <View style={{ flexDirection: 'row', marginTop: layout.gap }}>
             <Tile
               style={{ flex: 1, marginRight: layout.gap / 2 }}
-              label="Недосип до цілі"
+              label={text.debt}
               icon="trendDown"
               value={<Duration minutes={stats.sleepDebtMinutes} />}
-              caption="Сума нестачі за ночі"
+              caption={text.debtCaption}
             />
             <Tile
               style={{ flex: 1, marginLeft: layout.gap / 2 }}
-              label="Регулярність"
+              label={text.regularity}
               icon="clock"
               value={
                 std !== null ? (
@@ -292,81 +281,81 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
                   </Text>
                 )
               }
-              caption={std !== null ? 'Типове відхилення' : 'Потрібно 2+ записи'}
+              caption={std !== null ? text.deviation : text.need2}
             />
           </View>
 
           {timeStats && timeStats.nights > 0 ? (
             <>
-              <SectionTitle title="Режим сну" />
+              <SectionTitle title={text.routine} />
               <View style={{ flexDirection: 'row' }}>
                 <Tile
                   style={{ flex: 1, marginRight: layout.gap / 2 }}
-                  label="Лягаю о"
+                  label={text.bedAt}
                   icon="bed"
                   value={
                     <Text variant="metricM" tabular numberOfLines={1}>
                       {timeStats.avgBed !== null ? formatTimeOfDay(timeStats.avgBed) : '—'}
                     </Text>
                   }
-                  caption={timeStats.bedSpread !== null ? `Розкид ±${Math.max(1, Math.round(timeStats.bedSpread))} хв` : 'Середній час'}
+                  caption={timeStats.bedSpread !== null ? text.spread(Math.max(1, Math.round(timeStats.bedSpread))) : text.averageTime}
                 />
                 <Tile
                   style={{ flex: 1, marginLeft: layout.gap / 2 }}
-                  label="Прокидаюсь о"
+                  label={text.wakeAt}
                   icon="sun"
                   value={
                     <Text variant="metricM" tabular numberOfLines={1}>
                       {timeStats.avgWake !== null ? formatTimeOfDay(timeStats.avgWake) : '—'}
                     </Text>
                   }
-                  caption="Середній час"
+                  caption={text.averageTime}
                 />
               </View>
               <View style={{ flexDirection: 'row', marginTop: layout.gap }}>
                 <Tile
                   style={{ flex: 1, marginRight: layout.gap / 2 }}
-                  label="Засинаю за"
+                  label={text.fallAsleep}
                   icon="clock"
                   value={<Duration minutes={timeStats.avgLatency ?? 0} />}
                   caption={
                     timeStats.autoNights > 0
-                      ? `${timeStats.autoNights} з ${timeStats.nights} ${plural(timeStats.nights, 'ночі', 'ночей', 'ночей')} — оцінка програми`
-                      : 'За вашими записами'
+                      ? text.estimated(timeStats.autoNights, timeStats.nights)
+                      : text.yourData
                   }
                 />
                 <Tile
                   style={{ flex: 1, marginLeft: layout.gap / 2 }}
-                  label="Сон від часу в ліжку"
+                  label={text.efficiency}
                   icon="target"
                   value={<Text variant="metricM">{timeStats.efficiency !== null ? formatPercent(timeStats.efficiency) : '—'}</Text>}
-                  caption={`За ${timeStats.nights} ${plural(timeStats.nights, 'ніч', 'ночі', 'ночей')} із часами`}
+                  caption={text.withTimes(timeStats.nights)}
                 />
               </View>
             </>
           ) : null}
 
-          <SectionTitle title="Скільки ночей по годинах" />
+          <SectionTitle title={text.histogram} />
           <Card>
             <Text variant="footnote" color="secondaryLabel" style={{ marginBottom: 8 }}>
-              Кількість днів із такою тривалістю сну
+              {text.histogramHint}
             </Text>
             <HBars rows={bucketRows} />
           </Card>
 
           {kind !== 'week' ? (
             <>
-              <SectionTitle title="За днями тижня" />
+              <SectionTitle title={text.weekdays} />
               <Card>
                 <View style={{ marginBottom: 12 }}>
                   <Text variant="footnote" color="secondaryLabel">
-                    {dayReadout ? dayReadout.title : 'Середня тривалість сну'}
+                    {dayReadout ? dayReadout.title : text.average}
                   </Text>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
                     <Text variant="title3">{dayReadout ? dayReadout.value : formatDuration(stats.averageMinutes ?? 0)}</Text>
                     {dayReadout ? null : (
                       <Text variant="footnote" color="secondaryLabel" style={{ marginLeft: 12 }}>
-                        оберіть день
+                        {text.pickDay}
                       </Text>
                     )}
                   </View>
@@ -385,7 +374,7 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
 
           {insights.length > 0 ? (
             <>
-              <SectionTitle title="Висновки" />
+              <SectionTitle title={text.insights} />
               <Card>
                 {insights.map((line, index) => (
                   <View key={line} style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: index === 0 ? 0 : 12 }}>
@@ -403,7 +392,7 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
 
           {heatmap && kind === 'month' ? (
             <>
-              <SectionTitle title="Місяць у крапках" />
+              <SectionTitle title={text.monthDots} />
               <Card padding={18}>
                 <MonthHeatmap heatmap={heatmap} month={monthOf(period.start)} weekStartsOn={settings.weekStartsOn} />
               </Card>
@@ -412,7 +401,7 @@ export function StatsScreen({ onAdd }: StatsScreenProps) {
 
           {heatmap && kind === 'year' ? (
             <>
-              <SectionTitle title="Рік у крапках" />
+              <SectionTitle title={text.yearDots} />
               <Card padding={18}>
                 <YearHeatmap
                   heatmap={heatmap}

@@ -33,18 +33,9 @@ import { TimePicker } from '../ui/TimePicker';
 import { TimeTile } from '../ui/TimeTile';
 import { useToast } from '../ui/Toast';
 import { LatencyEntryPanel } from './LatencyPanel';
+import { getLanguage, tr } from '../i18n';
 
 const QUICK_VALUES = [360, 390, 420, 450, 480, 510, 540] as const;
-
-const MODE_OPTIONS: readonly SegmentOption<EntryMode>[] = [
-  { value: 'times', label: 'За часом' },
-  { value: 'duration', label: 'За тривалістю' },
-];
-
-const PROBLEM_TEXT: Record<TimesProblem, string> = {
-  same: 'Час «ліг» і «прокинувся» збігається',
-  latency: 'Засинання довше, ніж час у ліжку',
-};
 
 /** Найближче до `minutes` значення, кратне кроку засинання. */
 const snapLatency = (minutes: number) => Math.round(minutes / LATENCY_STEP) * LATENCY_STEP;
@@ -58,7 +49,7 @@ export interface EntrySheetProps {
 
 export function EntrySheet({ visible, initialDate, onClose }: EntrySheetProps) {
   return (
-    <Sheet visible={visible} onClose={onClose} title="Запис сну">
+    <Sheet visible={visible} onClose={onClose} title={tr().entry.title}>
       <EntryForm initialDate={initialDate} onClose={onClose} />
     </Sheet>
   );
@@ -68,6 +59,13 @@ export function EntrySheet({ visible, initialDate, onClose }: EntrySheetProps) {
 function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: () => void }) {
   const { colors } = useTheme();
   const toast = useToast();
+  const text = tr().entry;
+  const { common } = tr();
+  const modeOptions: readonly SegmentOption<EntryMode>[] = [
+    { value: 'times', label: text.byTimes },
+    { value: 'duration', label: text.byDuration },
+  ];
+  const problemText: Record<TimesProblem, string> = { same: text.sameTimes, latency: text.longLatency };
   const { height: windowHeight } = useWindowDimensions();
   const { records, settings, today, latencyData, saveSleep, deleteSleep, updateSettings } = useApp();
 
@@ -142,7 +140,7 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
     // Переходячи на «Вручну», починаємо з того, що щойно називала програма (якщо користувач ще нічого не вводив).
     if (!next && !typedLatency.current) setManualLatency(snapLatency(estimate.minutes));
     updateSettings({ autoLatency: next }).catch((failure: unknown) =>
-      toast.show(failure instanceof Error ? failure.message : 'Не вдалося змінити налаштування', 'info'),
+      toast.show(failure instanceof Error ? failure.message : common.settingsFailed, 'info'),
     );
   };
 
@@ -164,27 +162,29 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
       }
       successHaptic();
       onClose();
-      toast.show(`Збережено: ${formatDuration(shownMinutes)}`);
+      toast.show(text.saved(formatDuration(shownMinutes)));
     } catch (failure) {
       setBusy(false);
-      toast.show(failure instanceof Error ? failure.message : 'Не вдалося зберегти', 'info');
+      toast.show(failure instanceof Error ? failure.message : text.saveFailed, 'info');
     }
   };
 
   const remove = () => {
     warningHaptic();
-    Alert.alert('Видалити запис?', `Запис за ${relativeDayLong(date, today, diffDays).toLowerCase()} буде видалено.`, [
-      { text: 'Скасувати', style: 'cancel' },
+    // Українською дата всередині речення пишеться з малої, англійською — з великої.
+    const day = relativeDayLong(date, today, diffDays);
+    Alert.alert(text.deleteTitle, text.deleteText(getLanguage() === 'uk' ? day.toLowerCase() : day), [
+      { text: common.cancel, style: 'cancel' },
       {
-        text: 'Видалити',
+        text: text.delete,
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteSleep({ date, source: 'manual' });
             onClose();
-            toast.show('Запис видалено');
+            toast.show(text.deleted);
           } catch (failure) {
-            toast.show(failure instanceof Error ? failure.message : 'Не вдалося видалити', 'info');
+            toast.show(failure instanceof Error ? failure.message : text.deleteFailed, 'info');
           }
         },
       },
@@ -201,7 +201,7 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
         <Tap
           onPress={() => changeDate(-1)}
           haptic="selection"
-          accessibilityLabel="Попередній день"
+          accessibilityLabel={text.prevDay}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="chevronLeft" size={22} color={colors.tint} strokeWidth={2.2} />
@@ -213,14 +213,14 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
           onPress={() => changeDate(1)}
           disabled={!canGoNext}
           haptic="selection"
-          accessibilityLabel="Наступний день"
+          accessibilityLabel={text.nextDay}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="chevronRight" size={22} color={colors.tint} strokeWidth={2.2} />
         </Tap>
       </View>
 
-      <SegmentedControl options={MODE_OPTIONS} value={mode} onChange={changeMode} style={{ marginHorizontal: 20, marginTop: 2 }} />
+      <SegmentedControl options={modeOptions} value={mode} onChange={changeMode} style={{ marginHorizontal: 20, marginTop: 2 }} />
 
       <ScrollView
         style={{ maxHeight }}
@@ -238,10 +238,10 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
             <View>
               <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: 12 }}>
                 <TimeTile
-                  label="Ліг спати"
+                  label={text.bed}
                   selected={editing === 'bed'}
                   onPress={() => setEditing('bed')}
-                  accessibilityLabel={`Ліг спати о ${formatTimeOfDay(bed)}. Змінити`}
+                  accessibilityLabel={text.bedA11y(formatTimeOfDay(bed))}
                   value={
                     <Text variant="metricS" tabular>
                       {formatTimeOfDay(bed)}
@@ -250,10 +250,10 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
                 />
                 <View style={{ width: 10 }} />
                 <TimeTile
-                  label="Прокинувся"
+                  label={text.woke}
                   selected={editing === 'wake'}
                   onPress={() => setEditing('wake')}
-                  accessibilityLabel={`Прокинувся о ${formatTimeOfDay(wake)}. Змінити`}
+                  accessibilityLabel={text.wokeA11y(formatTimeOfDay(wake))}
                   value={
                     <Text variant="metricS" tabular>
                       {formatTimeOfDay(wake)}
@@ -265,7 +265,7 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
               <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 22, marginTop: 12, marginBottom: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline' }} accessibilityLiveRegion="polite">
                   <Text variant="footnote" color="secondaryLabel" style={{ marginRight: 8 }}>
-                    Сон
+                    {text.sleep}
                   </Text>
                   {timesMinutes === null ? (
                     <Text variant="title2">—</Text>
@@ -281,17 +281,17 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
                   style={{ flexShrink: 1, marginLeft: 12 }}
                 >
                   {problem
-                    ? PROBLEM_TEXT[problem]
+                    ? problemText[problem]
                     : reached
-                      ? 'Ціль досягнуто'
-                      : `${formatDelta(shownMinutes - goal)} до цілі ${formatDuration(goal)}`}
+                      ? common.goalReached
+                      : common.toGoal(formatDelta(shownMinutes - goal), formatDuration(goal))}
                 </Text>
               </View>
 
               <TimePicker
                 minutes={editing === 'bed' ? bed : wake}
                 onChange={editing === 'bed' ? setBed : setWake}
-                label={editing === 'bed' ? 'Коли ліг спати' : 'Коли прокинувся'}
+                label={editing === 'bed' ? text.whenBed : text.whenWoke}
                 itemHeight={itemHeight}
                 rows={rows}
               />
@@ -313,7 +313,7 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
               <View style={{ alignItems: 'center', marginTop: compact ? 4 : 10, marginBottom: compact ? 6 : 12 }}>
                 <Duration minutes={minutes} variant="metricL" />
                 <Text variant="footnote" color={reached ? 'positive' : 'secondaryLabel'} style={{ marginTop: 2 }}>
-                  {reached ? 'Ціль досягнуто' : `${formatDelta(minutes - goal)} до цілі ${formatDuration(goal)}`}
+                  {reached ? common.goalReached : common.toGoal(formatDelta(minutes - goal), formatDuration(goal))}
                 </Text>
               </View>
 
@@ -332,7 +332,7 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
               </ScrollView>
               {startTimes ? (
                 <Text variant="footnote" color="secondaryLabel" style={{ paddingHorizontal: 22, marginBottom: 8 }}>
-                  Збережете за тривалістю — часи «ліг» і «прокинувся» для цієї ночі буде прибрано.
+                  {text.timesRemoved}
                 </Text>
               ) : null}
             </View>
@@ -341,9 +341,9 @@ function EntryForm({ initialDate, onClose }: { initialDate: DateISO; onClose: ()
       </ScrollView>
 
       <View style={{ paddingHorizontal: 20, marginTop: 12 }}>
-        <Button title={existing ? 'Оновити запис' : 'Зберегти'} onPress={save} disabled={busy || saveBlocked} />
+        <Button title={existing ? text.update : text.save} onPress={save} disabled={busy || saveBlocked} />
         {existing ? (
-          <Button title="Видалити запис" variant="plain" onPress={remove} disabled={busy} style={{ marginTop: 4 }} />
+          <Button title={text.deleteRecord} variant="plain" onPress={remove} disabled={busy} style={{ marginTop: 4 }} />
         ) : null}
       </View>
     </View>

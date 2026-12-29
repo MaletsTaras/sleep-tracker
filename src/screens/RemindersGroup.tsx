@@ -9,16 +9,18 @@ import { useNotificationPermission } from '../state/useReminders';
 import { ListGroup, ListRow } from '../ui/ListGroup';
 import { Toggle } from '../ui/Toggle';
 import { useToast } from '../ui/Toast';
+import { tr } from '../i18n';
 
 export function RemindersGroup() {
   const toast = useToast();
-  const { records, settings, today, updateSettings } = useApp();
+  const { records, settings, today, updateSettings, language } = useApp();
+  const text = tr().reminders;
   const { permission, request } = useNotificationPermission();
   const enabled = settings.reminders;
   const denied = permission !== null && permission !== 'granted';
-  const next = useMemo(() => (enabled ? planReminders(records)[0] : undefined), [records, enabled, today]);
+  const next = useMemo(() => (enabled ? planReminders(records)[0] : undefined), [records, enabled, today, language]);
 
-  const fail = () => toast.show('Не вдалося налаштувати сповіщення', 'info');
+  const fail = () => toast.show(text.failed, 'info');
 
   /** Питає дозвіл, а якщо система вже не показує запит — відкриває налаштування телефону. */
   const allow = async () => {
@@ -46,29 +48,25 @@ export function RemindersGroup() {
         return;
       }
       await sendTestNotification();
-      toast.show('Сповіщення прийде за кілька секунд');
+      toast.show(text.testSoon);
     } catch {
       fail();
     }
   };
 
-  const footer = !enabled
-    ? 'Застосунок не надсилатиме жодних сповіщень.'
-    : `Вранці, коли ви зазвичай прокидаєтесь, потім через 4 години й о 20:30, доки ніч не записано. Наступного ранку нагадаємо й про пропущену.${
-        next ? ` Найближче: ${formatMoment(next.at, today)}.` : ''
-      }`;
+  const footer = !enabled ? text.off : `${text.on}${next ? text.nextAt(formatMoment(next.at, today)) : ''}`;
 
   return (
-    <ListGroup header="Нагадування" footer={footer}>
+    <ListGroup header={text.header} footer={footer}>
       <ListRow
         icon="bell"
-        title="Нагадувати записати ніч"
-        right={<Toggle value={enabled} onValueChange={toggle} accessibilityLabel="Нагадувати записати ніч" />}
+        title={text.toggle}
+        right={<Toggle value={enabled} onValueChange={toggle} accessibilityLabel={text.toggle} />}
       />
       {enabled && denied ? (
-        <ListRow icon="info" title="Дозволити сповіщення" subtitle="Без дозволу телефон їх не покаже" onPress={allow} chevron />
+        <ListRow icon="info" title={text.allow} subtitle={text.allowText} onPress={allow} chevron />
       ) : null}
-      {enabled ? <ListRow icon="sparkles" title="Надіслати пробне сповіщення" onPress={test} chevron /> : null}
+      {enabled ? <ListRow icon="sparkles" title={text.test} onPress={test} chevron /> : null}
     </ListGroup>
   );
 }

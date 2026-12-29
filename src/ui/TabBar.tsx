@@ -13,14 +13,15 @@ import type { PagerController } from './Pager';
 import { settleTarget, tabLayout, xToPosition } from './tabGeometry';
 import { Tap } from './Tap';
 import { Text } from './Text';
+import { tr } from '../i18n';
 
 export type TabKey = 'today' | 'stats' | 'history' | 'settings';
 
-export const TABS: readonly { key: TabKey; label: string; icon: IconName }[] = [
-  { key: 'today', label: 'Сьогодні', icon: 'moon' },
-  { key: 'stats', label: 'Статистика', icon: 'chart' },
-  { key: 'history', label: 'Історія', icon: 'calendar' },
-  { key: 'settings', label: 'Параметри', icon: 'sliders' },
+export const TABS: readonly { key: TabKey; icon: IconName }[] = [
+  { key: 'today', icon: 'moon' },
+  { key: 'stats', icon: 'chart' },
+  { key: 'history', icon: 'calendar' },
+  { key: 'settings', icon: 'sliders' },
 ];
 
 /** Кнопка «+» стоїть посередині: після другої вкладки. */
@@ -226,7 +227,7 @@ export function TabBar({ pager, onAdd }: TabBarProps) {
           haptic="tap"
           pressedOpacity={0.75}
           pressedScale={0.9}
-          accessibilityLabel="Додати запис сну"
+          accessibilityLabel={tr().tabs.add}
           style={{
             width: PLUS_SIZE,
             height: PLUS_SIZE,
@@ -255,7 +256,7 @@ export function TabBar({ pager, onAdd }: TabBarProps) {
 }
 
 interface TabItemProps {
-  tab: { key: TabKey; label: string; icon: IconName };
+  tab: { key: TabKey; icon: IconName };
   index: number;
   selected: boolean;
   pager: PagerController;
@@ -292,7 +293,7 @@ function TabItem({ tab, index, selected, pager, height }: TabItemProps) {
         minimumFontScale={0.85}
         style={{ marginTop: 3, fontSize: 11, lineHeight: 14, fontFamily: fontFamilies.semibold, color }}
       >
-        {tab.label}
+        {tr().tabs[tab.key]}
       </Text>
     </View>
   );
@@ -303,7 +304,7 @@ function TabItem({ tab, index, selected, pager, height }: TabItemProps) {
       haptic="selection"
       pressedOpacity={0.6}
       accessibilityRole="tab"
-      accessibilityLabel={tab.label}
+      accessibilityLabel={tr().tabs[tab.key]}
       accessibilityState={{ selected }}
       style={{ flex: 1, height, alignItems: 'center', justifyContent: 'center' }}
     >

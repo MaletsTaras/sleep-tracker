@@ -7,11 +7,6 @@ export interface Tip {
   text: string;
 }
 
-export const TIP_KIND_LABELS: Record<TipKind, string> = {
-  tip: 'Порада',
-  fact: 'Цікавий факт',
-};
-
 /** Джерело порад: вбудований набір, інтернет-стрічка тощо. */
 export interface TipsProvider {
   readonly id: string;

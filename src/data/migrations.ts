@@ -4,6 +4,8 @@
  * тоді дані наявних користувачів збережуться.
  */
 
+import { tr } from '../i18n';
+
 import type { SqlExecutor } from './sqlExecutor';
 
 export interface Migration {
@@ -55,7 +57,7 @@ export async function migrate(db: SqlExecutor, migrations: readonly Migration[] 
   let current = row?.user_version ?? 0;
   const latest = migrations.length === 0 ? 0 : migrations[migrations.length - 1].version;
   if (current > latest) {
-    throw new Error('База даних створена новішою версією застосунку. Оновіть застосунок.');
+    throw new Error(tr().errors.dbNewer);
   }
   for (const migration of migrations) {
     if (migration.version <= current) continue;

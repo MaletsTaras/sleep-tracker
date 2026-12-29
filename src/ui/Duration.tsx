@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { splitHM } from '../domain/format';
 import { fontFamilies, textVariants, type TextVariant } from '../theme/typography';
 import { Text, type TextColor } from './Text';
+import { tr } from '../i18n';
 
 export interface DurationProps {
   minutes: number;
@@ -37,7 +38,7 @@ export function Duration({ minutes, variant = 'metricM', color = 'label', unitCo
         <>
           {h}
           <Text variant={variant} color={unitColor} style={unitStyle}>
-            {`${NBSP}год`}
+            {`${NBSP}${tr().units.h}`}
           </Text>
         </>
       ) : null}
@@ -46,7 +47,7 @@ export function Duration({ minutes, variant = 'metricM', color = 'label', unitCo
         <>
           {m}
           <Text variant={variant} color={unitColor} style={unitStyle}>
-            {`${NBSP}хв`}
+            {`${NBSP}${tr().units.min}`}
           </Text>
         </>
       ) : null}

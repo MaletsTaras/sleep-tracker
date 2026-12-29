@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { MONTHS_TINY, formatDayMedium, plural } from '../../domain/format';
+import { formatDayMedium } from '../../domain/format';
 import { HEAT_LABELS, HEAT_LEVELS, layoutHeatmap, type HeatLayout, type Heatmap, type PlacedCell } from '../../domain/heatmap';
 import type { WeekStart } from '../../domain/types';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -13,6 +13,7 @@ import { SegmentedControl, type SegmentOption } from '../SegmentedControl';
 import { Text } from '../Text';
 import { useGrow } from '../useGrow';
 import { HeatLegend, nightValue, Swatch, weekdayLabel } from './heatShared';
+import { tr } from '../../i18n';
 
 /** Сторона квадратика однієї ночі. Менший варіант, якщо великий не сподобається, — 10. */
 const CELL = 22;
@@ -29,10 +30,6 @@ const CALLOUT_GAP = 10;
 /** Додатковий проміжок між місяцями в режимі «По місяцях». */
 const MONTH_GAP = 14;
 
-const MODE_OPTIONS: readonly SegmentOption<'solid' | 'months'>[] = [
-  { value: 'solid', label: 'Суцільно' },
-  { value: 'months', label: 'По місяцях' },
-];
 /**
  * Рік сіткою дуже високий, а Android не малює надто великі картинки,
  * тому її зібрано з кількох полотен по стільки тижнів.
@@ -86,6 +83,10 @@ function buildCanvases(layout: HeatLayout, lineTop: readonly number[], gridHeigh
  */
 export function YearHeatmap({ heatmap, weekStartsOn, byMonth, onByMonthChange }: YearHeatmapProps) {
   const { colors } = useTheme();
+  const modeOptions: readonly SegmentOption<'solid' | 'months'>[] = [
+    { value: 'solid', label: tr().heat.solid },
+    { value: 'months', label: tr().heat.months },
+  ];
   const grow = useGrow(80);
   const [width, setWidth] = useState(0);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -121,8 +122,7 @@ export function YearHeatmap({ heatmap, weekStartsOn, byMonth, onByMonthChange }:
   // Над вузькими стовпцями всі сім підписів не вміщуються — лишаємо через один.
   const labeledDays = PITCH >= 18 ? [0, 1, 2, 3, 4, 5, 6] : [0, 2, 4, 6];
 
-  const nightsWord = plural(heatmap.nights, 'ніч', 'ночі', 'ночей');
-  const summary = HEAT_LABELS.map((label, level) => `${label} год — ${heatmap.levelCounts[level]}`).join('; ');
+  const summary = HEAT_LABELS.map((label, level) => tr().heat.level(label, heatmap.levelCounts[level])).join('; ');
 
   return (
     <View onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}>
@@ -131,19 +131,19 @@ export function YearHeatmap({ heatmap, weekStartsOn, byMonth, onByMonthChange }:
           {String(heatmap.year)}
         </Text>
         <Text variant="subhead" color="secondaryLabel" style={{ marginBottom: 6 }}>
-          {`${heatmap.nights} ${nightsWord}`}
+          {tr().units.nights(heatmap.nights)}
         </Text>
       </View>
 
       <HeatLegend />
       <SegmentedControl
         style={{ marginTop: 12 }}
-        options={MODE_OPTIONS}
+        options={modeOptions}
         value={byMonth ? 'months' : 'solid'}
         onChange={(mode) => onByMonthChange(mode === 'months')}
       />
       <Text variant="footnote" color="secondaryLabel" style={{ marginTop: 10 }}>
-        Торкніться квадратика, щоб побачити ніч
+        {tr().heat.tapSquare}
       </Text>
 
       {width > 0 ? (
@@ -166,7 +166,7 @@ export function YearHeatmap({ heatmap, weekStartsOn, byMonth, onByMonthChange }:
           <View
             accessible
             accessibilityRole="image"
-            accessibilityLabel={`Рік у крапках, ${heatmap.year}. Записано ${heatmap.nights} ${nightsWord}. ${summary}.`}
+            accessibilityLabel={tr().heat.yearA11y(heatmap.year, heatmap.nights, summary)}
             style={{ height: gridHeight }}
           >
             {layout.labels.map((item) => (
@@ -177,7 +177,7 @@ export function YearHeatmap({ heatmap, weekStartsOn, byMonth, onByMonthChange }:
                 numberOfLines={1}
                 style={{ position: 'absolute', left: gridLeft - MONTH_W, top: lineTop[item.line] + CELL / 2 - 7, fontSize: 10, lineHeight: 14 }}
               >
-                {MONTHS_TINY[item.month - 1]}
+                {tr().dates.monthsTiny[item.month - 1]}
               </Text>
             ))}
 

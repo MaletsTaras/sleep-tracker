@@ -13,11 +13,16 @@ import {
   type ThemePreference,
   type WeekStart,
 } from './types';
+import type { LanguagePreference } from '../i18n';
 
 export function clampGoal(minutes: number): number {
   if (!Number.isFinite(minutes)) return DEFAULT_SETTINGS.goalMinutes;
   const snapped = Math.round(minutes / GOAL_STEP_MINUTES) * GOAL_STEP_MINUTES;
   return Math.min(GOAL_MAX_MINUTES, Math.max(GOAL_MIN_MINUTES, snapped));
+}
+
+function parseLanguage(value: string | undefined): LanguagePreference {
+  return value === 'uk' || value === 'en' || value === 'system' ? value : DEFAULT_SETTINGS.language;
 }
 
 function parseTheme(value: string | undefined): ThemePreference {
@@ -43,6 +48,7 @@ function parseBool(value: string | undefined, fallback: boolean): boolean {
 export function parseSettings(raw: Record<string, string | undefined>): Settings {
   const goal = raw.goalMinutes === undefined ? NaN : Number(raw.goalMinutes);
   return {
+    language: parseLanguage(raw.language),
     goalMinutes: Number.isFinite(goal) ? clampGoal(goal) : DEFAULT_SETTINGS.goalMinutes,
     theme: parseTheme(raw.theme),
     weekStartsOn: parseWeekStart(raw.weekStartsOn),
@@ -59,6 +65,7 @@ export function parseSettings(raw: Record<string, string | undefined>): Settings
 export function serializeSettings(patch: Partial<Settings>): Record<string, string> {
   const out: Record<string, string> = {};
   if (patch.goalMinutes !== undefined) out.goalMinutes = String(clampGoal(patch.goalMinutes));
+  if (patch.language !== undefined) out.language = parseLanguage(patch.language);
   if (patch.theme !== undefined) out.theme = parseTheme(patch.theme);
   if (patch.weekStartsOn !== undefined) out.weekStartsOn = String(parseWeekStart(String(patch.weekStartsOn)));
   if (patch.showTips !== undefined) out.showTips = String(Boolean(patch.showTips));

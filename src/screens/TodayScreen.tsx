@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { addDays } from '../domain/dates';
-import { capitalize, formatDayLong, formatDelta, formatDuration, formatPercent, plural } from '../domain/format';
+import { capitalize, formatDayLong, formatDelta, formatDuration, formatPercent } from '../domain/format';
 import { recentDays } from '../domain/stats';
 import type { DateISO } from '../domain/types';
 import { readoutFor, seriesToBars } from '../state/chartData';
@@ -26,6 +26,7 @@ import { Tap } from '../ui/Tap';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
 import { TipCard } from '../ui/TipCard';
+import { tr } from '../i18n';
 
 export interface TodayScreenProps {
   onAdd: (date?: DateISO) => void;
@@ -34,9 +35,11 @@ export interface TodayScreenProps {
 
 export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
   const { colors } = useTheme();
-  const { records, settings, today, streaks, hasDemo, tipsStore } = useApp();
+  const { records, settings, today, streaks, hasDemo, tipsStore, language } = useApp();
   const demoControls = useDemoControls();
   const [selected, setSelected] = useState<number | null>(null);
+  const text = tr().today;
+  const { common } = tr();
 
   const manual = useMemo(() => dayValuesFor(records, 'manual'), [records]);
   const todayRecord = recordFor(records, today);
@@ -45,16 +48,16 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
   const dayBefore = addDays(today, -2);
   const has = (date: string) => manual.some((day) => day.date === date);
   const missing = [
-    ...(manual.length > 0 && !has(yesterday) ? [{ date: yesterday, label: 'вчора' }] : []),
-    ...(manual.some((day) => day.date < dayBefore) && !has(dayBefore) ? [{ date: dayBefore, label: 'позавчора' }] : []),
+    ...(manual.length > 0 && !has(yesterday) ? [{ date: yesterday, label: text.missingYesterday }] : []),
+    ...(manual.some((day) => day.date < dayBefore) && !has(dayBefore) ? [{ date: dayBefore, label: text.missingDayBefore }] : []),
   ];
 
   const last7 = useMemo(() => recentDays(manual, today, 7), [manual, today]);
-  const bars = useMemo(() => seriesToBars(last7, 'week'), [last7]);
+  const bars = useMemo(() => seriesToBars(last7, 'week'), [last7, language]);
   const recent = useMemo(() => summarizeRecent(manual, today, settings.goalMinutes), [manual, today, settings.goalMinutes]);
   const readout = selected !== null ? readoutFor(last7[selected], 'week') : null;
 
-  const { tip, nextAt, another } = useCurrentTip(settings.showTips, tipsStore, settings.remoteTips);
+  const { tip, nextAt, another } = useCurrentTip(settings.showTips, tipsStore, settings.remoteTips, language);
 
   const goal = settings.goalMinutes;
   const minutes = todayRecord?.minutes ?? 0;
@@ -73,7 +76,7 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text variant="subhead" color="heroTextSecondary">
-                  Сон за цю ніч
+                  {text.lastNight}
                 </Text>
                 <View style={{ marginTop: 4 }}>
                   <Duration minutes={minutes} variant="metricL" color="heroText" unitColor="heroTextSecondary" />
@@ -92,21 +95,21 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
                 >
                   <Icon name={reached ? 'check' : 'target'} size={16} color="#FFFFFF" strokeWidth={2.4} />
                   <Text variant="footnote" color="heroText" style={{ marginLeft: 6, fontFamily: fontFamilies.semibold }}>
-                    {reached ? 'Ціль досягнуто' : `Не вистачило ${formatDuration(goal - minutes)}`}
+                    {reached ? common.goalReached : text.missedBy(formatDuration(goal - minutes))}
                   </Text>
                 </View>
                 <Text variant="footnote" color="heroTextSecondary" style={{ marginTop: 8 }}>
-                  {`Ціль: ${formatDuration(goal)}`}
+                  {common.goal(formatDuration(goal))}
                 </Text>
               </View>
               <MoonPhase
                 fraction={minutes / goal}
                 size={96}
-                accessibilityLabel={`Ціль сну виконано на ${formatPercent(Math.min(1, minutes / goal))}`}
+                accessibilityLabel={text.moonLabel(formatPercent(Math.min(1, minutes / goal)))}
               />
             </View>
             <Button
-              title="Змінити запис"
+              title={text.edit}
               icon="edit"
               variant="onHero"
               size="compact"
@@ -119,15 +122,15 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text variant="title2" color="heroText">
-                  Скільки ви спали?
+                  {text.question}
                 </Text>
                 <Text variant="subhead" color="heroTextSecondary" style={{ marginTop: 6 }}>
-                  Запишіть сон за цю ніч — це займе кілька секунд.
+                  {text.questionHint}
                 </Text>
               </View>
-              <MoonPhase fraction={0} size={88} accessibilityLabel="Запису за сьогодні ще немає" />
+              <MoonPhase fraction={0} size={88} accessibilityLabel={text.moonEmpty} />
             </View>
-            <Button title="Записати сон" icon="plus" variant="heroSolid" onPress={() => onAdd(today)} style={{ marginTop: 20 }} />
+            <Button title={text.record} icon="plus" variant="heroSolid" onPress={() => onAdd(today)} style={{ marginTop: 20 }} />
           </>
         )}
       </LinearGradient>
@@ -135,7 +138,7 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
       {records.length === 0 ? (
         <View style={{ marginTop: 10, alignItems: 'center' }}>
           <Button
-            title="Подивитися на прикладі"
+            title={common.seeExample}
             variant="plain"
             size="compact"
             onPress={demoControls.load}
@@ -144,14 +147,14 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
       ) : null}
 
       {missing.map((item) => (
-        <Tap key={item.date} onPress={() => onAdd(item.date)} accessibilityLabel={`Додати запис за ${item.label}`} style={{ marginTop: layout.gap }}>
+        <Tap key={item.date} onPress={() => onAdd(item.date)} accessibilityLabel={text.addFor(item.label)} style={{ marginTop: layout.gap }}>
           <Card padding={14} style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Icon name="clock" size={20} color={colors.caution} />
             <Text variant="subhead" style={{ flex: 1, marginLeft: 10 }}>
-              Немає запису за {item.label}
+              {text.missingFor(item.label)}
             </Text>
             <Text variant="subhead" color="tint" style={{ fontFamily: fontFamilies.semibold }}>
-              Додати
+              {text.add}
             </Text>
           </Card>
         </Tap>
@@ -160,14 +163,14 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
       <View style={{ flexDirection: 'row', marginTop: layout.gap }}>
         <Tile
           style={{ flex: 1, marginRight: layout.gap / 2 }}
-          label="Серія записів"
+          label={text.streak}
           icon="flame"
-          value={<Metric value={String(streaks.current)} unit={plural(streaks.current, 'день', 'дні', 'днів')} />}
-          caption={streaks.best > 0 ? `Рекорд: ${streaks.best}` : 'Записуйте щодня'}
+          value={<Metric value={String(streaks.current)} unit={tr().units.dayWord(streaks.current)} />}
+          caption={streaks.best > 0 ? text.record_best(streaks.best) : text.logDaily}
         />
         <Tile
           style={{ flex: 1, marginLeft: layout.gap / 2 }}
-          label="Середній сон"
+          label={text.average}
           icon="clock"
           value={
             recent.average !== null ? (
@@ -180,20 +183,20 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
           }
           caption={
             recent.delta !== null
-              ? `${formatDelta(recent.delta)} проти попередніх 7 днів`
+              ? text.versusPrevious(formatDelta(recent.delta))
               : recent.average !== null
-                ? 'За останні 7 днів'
-                : 'Поки що замало даних'
+                ? text.last7Caption
+                : text.notEnough
           }
         />
       </View>
 
       <SectionTitle
-        title="Останні 7 днів"
+        title={text.last7}
         right={
-          <Tap onPress={onOpenStats} accessibilityLabel="Відкрити статистику" style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Tap onPress={onOpenStats} accessibilityLabel={text.openStats} style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text variant="subhead" color="tint">
-              Статистика
+              {text.stats}
             </Text>
             <Icon name="chevronRight" size={16} color={colors.tint} />
           </Tap>
@@ -211,13 +214,13 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
           ) : (
             <>
               <Text variant="footnote" color="secondaryLabel">
-                Ціль досягнуто за 7 днів
+                {text.goalHits7}
               </Text>
               {recent.logged > 0 ? (
-                <Text variant="title3">{`${recent.goalHits} з ${recent.logged} ${recent.logged === 1 ? 'записаної ночі' : 'записаних ночей'}`}</Text>
+                <Text variant="title3">{text.hitsOf(recent.goalHits, recent.logged)}</Text>
               ) : (
                 <Text variant="title3" color="tertiaryLabel">
-                  Немає записів
+                  {common.noRecords}
                 </Text>
               )}
             </>
@@ -236,10 +239,10 @@ export function TodayScreen({ onAdd, onOpenStats }: TodayScreenProps) {
         <Card padding={14} style={{ marginTop: layout.gap, flexDirection: 'row', alignItems: 'center' }}>
           <Icon name="info" size={20} color={colors.tint} />
           <Text variant="footnote" color="secondaryLabel" style={{ flex: 1, marginHorizontal: 10 }}>
-            Показано демонстраційні дані.
+            {text.demoShown}
           </Text>
           <Button
-            title="Прибрати"
+            title={text.remove}
             variant="tinted"
             size="compact"
             onPress={demoControls.remove}
